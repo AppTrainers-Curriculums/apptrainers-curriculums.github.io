@@ -1,0 +1,37 @@
+using System;
+using UnityEngine;
+
+// A "+$15" rising over a counter whenever a customer pays, from the pool.
+public class SaleNumbers : MonoBehaviour
+{
+    [SerializeField] JuiceStand[] stands;
+    [SerializeField] NumberPool numbers;
+    [SerializeField] Color colour = new Color(1f, 0.85f, 0.25f);
+
+    Action<int>[] handlers;     // kept, so OnDisable can take the same ones off
+
+    void OnEnable()
+    {
+        handlers = new Action<int>[stands.Length];
+        for (int i = 0; i < stands.Length; i++)
+        {
+            // A copy for the lambda: every lambda would otherwise share i.
+            JuiceStand stand = stands[i];
+            handlers[i] = amount => Show(stand, amount);
+            stand.CustomerServed += handlers[i];
+        }
+    }
+
+    void OnDisable()
+    {
+        for (int i = 0; i < stands.Length; i++)
+        {
+            stands[i].CustomerServed -= handlers[i];
+        }
+    }
+
+    void Show(JuiceStand stand, int amount)
+    {
+        numbers.Show("+$" + NumberFormat.Money(amount), colour, stand.Counter.transform.position + Vector3.up * 2.5f);
+    }
+}

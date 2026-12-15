@@ -1,0 +1,125 @@
+using System;
+using UnityEngine;
+
+// One customer's visit, as a state machine: in from the boardwalk, into a queue,
+// an order at the front, then home. The counter moves it up the queue and serves
+// it. When it has gone, Left tells the spawner it can come back as someone else.
+public class Customer : MonoBehaviour
+{
+    static readonly int CarryingId = Animator.StringToHash("Carrying");
+
+    [SerializeField] Walker walker;
+    [SerializeField] ItemPile hands;
+    [SerializeField] OrderBubble bubble;
+    [SerializeField] Animator animator;
+
+    CustomerState state;
+    Counter counter;
+    ItemPool pool;
+    Vector3 exit;
+    Vector3 spot;           // its place in the queue
+    bool isFront;
+    int wanted;
+
+    public CustomerState State { get { return state; } }
+    public bool IsReady { get { return state == CustomerState.Ordering; } }
+    public bool HasEverything { get { return hands.Count >= wanted; } }
+    public int CupsWanted { get { return wanted; } }
+
+    public event Action<Customer> Left;
+
+    void OnEnable()
+    {
+        walker.Arrived += OnArrived;
+    }
+
+    void OnDisable()
+    {
+        walker.Arrived -= OnArrived;
+    }
+
+    // The spawner sends it in at one end of the boardwalk, to leave by the other.
+    public void Visit(Counter chosen, ItemPool items, Vector3 entrance, Vector3 leaveBy)
+    {
+        counter = chosen;
+        pool = items;
+        exit = leaveBy;
+        wanted = UnityEngine.Random.Range(1, 4);
+        transform.position = entrance;
+        bubble.Hide();
+        animator.SetBool(CarryingId, false);
+        state = CustomerState.Arriving;
+        walker.WalkTo(new Vector3(counter.Entry.x, 0f, entrance.z), counter.Entry);
+        counter.Join(this);
+    }
+
+    // The counter says where its place is, and whether it's at the front.
+    public void GoToSpot(Vector3 place, bool atFront)
+    {
+        spot = place;
+        isFront = atFront;
+        if (state == CustomerState.Queueing)
+        {
+            walker.WalkTo(spot);     // moving up
+        }
+    }
+
+    public void Receive(Item cup)
+    {
+        hands.Add(cup);
+        animator.SetBool(CarryingId, true);
+        bubble.Show(counter.Stand.Info.Cup.Icon, wanted - hands.Count);
+    }
+
+    // Paid and served: home, with the cups.
+    public void Served()
+    {
+        bubble.Hide();
+        state = CustomerState.Leaving;
+        Vector3 aside = counter.Aside;
+        walker.WalkTo(aside, new Vector3(aside.x, 0f, exit.z), exit);
+    }
+
+    void OnArrived()
+    {
+        switch (state)
+        {
+            case CustomerState.Arriving:
+                state = CustomerState.Queueing;
+                walker.WalkTo(spot);
+                break;
+            case CustomerState.Queueing:
+                if (isFront)
+                {
+                    state = CustomerState.Ordering;
+                    walker.FaceTowards(counter.Till);
+                    bubble.Show(counter.Stand.Info.Cup.Icon, wanted);
+                }
+                break;
+            case CustomerState.Leaving:
+                Left?.Invoke(this);
+                break;
+        }
+    }
+
+    void Update()
+    {
+        if (state == CustomerState.Ordering && !isFront)
+        {
+            state = CustomerState.Queueing;     // can't happen, but never wait at the front by mistake
+        }
+        else if (state == CustomerState.Queueing && isFront && !walker.IsWalking)
+        {
+            OnArrived();                        // moved up to the front while standing still
+        }
+    }
+
+    // Gone home: anything still in its hands goes back to the pool.
+    public void EmptyHands()
+    {
+        while (!hands.IsEmpty)
+        {
+            pool.Release(hands.Take());
+        }
+    }
+}

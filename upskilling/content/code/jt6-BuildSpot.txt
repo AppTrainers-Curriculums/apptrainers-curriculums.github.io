@@ -1,0 +1,92 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// A dashed square in the sand with a price. Stand on it and your money pours
+// in, a little at a time. When it's paid, what it builds appears, and so do
+// the spots that come after it. Leave halfway, and what you paid stays.
+public class BuildSpot : Station
+{
+    [SerializeField] string id;                 // never changes: a save file stores it
+    [SerializeField] string displayName;
+    [SerializeField] int price = 30;
+    [SerializeField] GameObject builds;
+    [SerializeField] BuildSpot[] next;
+    [SerializeField] Wallet wallet;
+    [SerializeField] ItemPool pool;
+    [SerializeField] ItemInfo note;
+    [SerializeField] TMP_Text priceText;
+    [SerializeField] Image paidFill;
+
+    int paid;
+
+    public string Id { get { return id; } }
+    public string DisplayName { get { return displayName; } }
+    public int Price { get { return price; } }
+    public int Paid { get { return paid; } }
+    public bool IsBuilt { get; private set; }
+
+    public event Action<BuildSpot> Built;
+
+    protected override void Trade(Carrier carrier)
+    {
+        if (IsBuilt)
+        {
+            return;
+        }
+        // About thirty steps from empty to paid, however big the price.
+        int pay = Mathf.Min(Mathf.Max(1, Price / 30), Price - paid, wallet.Money);
+        if (pay <= 0 || !wallet.TrySpend(pay))
+        {
+            return;
+        }
+        paid += pay;
+        Item money = pool.Get(note, carrier.transform.position + Vector3.up * 1.2f);
+        money.HopTo(transform, Vector3.zero);
+        pool.Release(money, Item.HopSeconds);
+        Show();
+        if (paid >= Price)
+        {
+            Build(true);
+            Built?.Invoke(this);
+        }
+    }
+
+    // What it builds appears (popping up, when you've just paid for it), and
+    // the spots after it are offered. A save builds this way too, at once and
+    // for nothing.
+    public void Build(bool popUp)
+    {
+        IsBuilt = true;
+        paid = Price;
+        builds.SetActive(true);
+        gameObject.SetActive(false);
+        foreach (BuildSpot spot in next)
+        {
+            spot.Offer();
+        }
+    }
+
+    public void Offer()
+    {
+        if (!IsBuilt)
+        {
+            gameObject.SetActive(true);
+            Show();
+        }
+    }
+
+    // Loading a save: what was paid before.
+    public void Restore(int paidBefore)
+    {
+        paid = Mathf.Clamp(paidBefore, 0, Price);
+        Show();
+    }
+
+    void Show()
+    {
+        priceText.text = "$" + NumberFormat.Money(Price - paid);
+        paidFill.fillAmount = paid / (float)Price;
+    }
+}

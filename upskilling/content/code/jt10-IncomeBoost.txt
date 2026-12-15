@@ -1,0 +1,33 @@
+using System;
+using UnityEngine;
+
+// Every sale doubled for a while: the TV's rewarded ad. Factor is 2 while it
+// runs and 1 when it doesn't; the bars multiply by it.
+public class IncomeBoost : MonoBehaviour
+{
+    [SerializeField] float boostSeconds = 180f;
+
+    float endsAt;
+    bool wasRunning;
+
+    public bool IsRunning { get { return Time.time < endsAt; } }
+    public int Factor { get { return IsRunning ? 2 : 1; } }
+
+    public event Action Changed;
+
+    public void StartBoost()
+    {
+        endsAt = Time.time + boostSeconds;
+        wasRunning = true;
+        Changed?.Invoke();
+    }
+
+    void Update()
+    {
+        if (wasRunning && !IsRunning)
+        {
+            wasRunning = false;
+            Changed?.Invoke();
+        }
+    }
+}

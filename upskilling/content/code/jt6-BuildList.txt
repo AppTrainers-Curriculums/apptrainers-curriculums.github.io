@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Every build spot on the beach, and the ones offered at the start.
+public class BuildList : MonoBehaviour
+{
+    [SerializeField] BuildSpot[] spots;
+    [SerializeField] BuildSpot[] first;
+
+    public IReadOnlyList<BuildSpot> Spots { get { return spots; } }
+
+    public event Action<BuildSpot> SpotBuilt;
+
+    void OnEnable()
+    {
+        foreach (BuildSpot spot in spots)
+        {
+            spot.Built += OnBuilt;
+        }
+    }
+
+    void OnDisable()
+    {
+        foreach (BuildSpot spot in spots)
+        {
+            spot.Built -= OnBuilt;
+        }
+    }
+
+    void OnBuilt(BuildSpot spot)
+    {
+        SpotBuilt?.Invoke(spot);
+    }
+
+    // Session 8 moves this into Restore, after the save is loaded.
+    void Start()
+    {
+        foreach (BuildSpot spot in first)
+        {
+            spot.Offer();
+        }
+    }
+
+    public void Restore(List<string> builtIds, List<SpotPaid> paid)
+    {
+        // Session 8
+    }
+
+    public List<string> BuiltIds()
+    {
+        // Session 8
+        return default;
+    }
+
+    public List<SpotPaid> PaidSoFar()
+    {
+        // Session 8
+        return default;
+    }
+}

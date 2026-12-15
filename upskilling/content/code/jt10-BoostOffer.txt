@@ -1,0 +1,40 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+// The television button on the top bar: watch an ad, and every sale is doubled
+// for 3 minutes. It shows only when an ad is ready and no boost runs.
+public class BoostOffer : MonoBehaviour
+{
+    [SerializeField] AdServiceProvider ads;
+    [SerializeField] IncomeBoost boost;
+    [SerializeField] Button button;
+
+    void OnEnable()
+    {
+        button.onClick.AddListener(Offer);
+    }
+
+    void OnDisable()
+    {
+        button.onClick.RemoveListener(Offer);
+    }
+
+    void Update()
+    {
+        bool canOffer = ads.Service.RewardedReady && !boost.IsRunning;
+        if (button.gameObject.activeSelf != canOffer)
+        {
+            button.gameObject.SetActive(canOffer);
+        }
+    }
+
+    void Offer()
+    {
+        ads.Service.ShowRewarded(Boost);
+    }
+
+    void Boost()
+    {
+        boost.StartBoost();
+    }
+}

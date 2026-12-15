@@ -1,0 +1,38 @@
+using System;
+using UnityEngine;
+
+// The money. The cash piles add to it; the build spots spend it. MoneyChanged tells whatever
+// shows the money, or whose button depends on it. An int, as the shared
+// chapters count coins: this game's money stays in the thousands and the
+// millions, far from 2,147,483,647.
+public class Wallet : MonoBehaviour
+{
+    public int Money { get; private set; }
+
+    public event Action<int> MoneyChanged;
+
+    public void Add(int amount)
+    {
+        Money += amount;
+        MoneyChanged?.Invoke(Money);
+    }
+
+    // True, and the money spent, only if there was enough.
+    public bool TrySpend(int amount)
+    {
+        if (amount > Money)
+        {
+            return false;
+        }
+        Money -= amount;
+        MoneyChanged?.Invoke(Money);
+        return true;
+    }
+
+    // Loading a save.
+    public void Restore(int money)
+    {
+        Money = money;
+        MoneyChanged?.Invoke(Money);
+    }
+}

@@ -1,0 +1,43 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The counter, its till and its queue. The till mat behind the counter is this
+// station's trigger: stand on it and your cups go onto the counter. While
+// you stand at the till, the customer at the front
+// of the queue is served, one cup at a time. Customers wait in a Queue: first
+// come, first served.
+public class Counter : Station
+{
+    [SerializeField] JuiceStand stand;
+    [SerializeField] ItemPile cups;
+    [SerializeField] Transform entry;           // where this bar's customers leave the boardwalk
+    [SerializeField] Transform aside;           // where they step out of the queue, served
+    [SerializeField] Transform[] queueSpots;    // the front first
+    [SerializeField] float serveSeconds = 0.35f;
+
+    readonly Queue<Customer> queue = new Queue<Customer>();
+    float nextServe;
+
+    public JuiceStand Stand { get { return stand; } }
+    public int CupCount { get { return cups.Count; } }
+    public int QueueLength { get { return queue.Count; } }
+    public bool IsFull { get { return queue.Count >= queueSpots.Length; } }
+    public bool IsServing { get { return IsAnyoneInside; } }
+    public Vector3 Entry { get { return entry.position; } }
+    public Vector3 Aside { get { return aside.position; } }
+    public Vector3 Till { get { return transform.position; } }
+    public Vector3 Front { get { return queueSpots[0].position; } }
+
+    // Session 4: customers queue here, and are served.
+    public void Join(Customer customer)
+    {
+    }
+
+    protected override void Trade(Carrier carrier)
+    {
+        if (carrier.Hands.TopInfo == stand.Info.Cup && !cups.IsFull)
+        {
+            cups.Add(carrier.Hands.Take());
+        }
+    }
+}

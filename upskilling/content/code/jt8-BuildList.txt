@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Every build spot on the beach, in the designer's order, and the ones offered
+// at the start. A save keeps the ids of the spots built, and what was paid on
+// the others; Restore builds them again, then offers what comes next.
+public class BuildList : MonoBehaviour
+{
+    [SerializeField] BuildSpot[] spots;
+    [SerializeField] BuildSpot[] first;
+
+    public IReadOnlyList<BuildSpot> Spots { get { return spots; } }
+
+    public event Action<BuildSpot> SpotBuilt;
+
+    void OnEnable()
+    {
+        foreach (BuildSpot spot in spots)
+        {
+            spot.Built += OnBuilt;
+        }
+    }
+
+    void OnDisable()
+    {
+        foreach (BuildSpot spot in spots)
+        {
+            spot.Built -= OnBuilt;
+        }
+    }
+
+    void OnBuilt(BuildSpot spot)
+    {
+        SpotBuilt?.Invoke(spot);
+    }
+
+    public void Restore(List<string> builtIds, List<SpotPaid> paid)
+    {
+        foreach (BuildSpot spot in spots)
+        {
+            spot.gameObject.SetActive(false);
+            int paidBefore = 0;
+            foreach (SpotPaid each in paid)
+            {
+                if (each.id == spot.Id)
+                {
+                    paidBefore = each.paid;
+                }
+            }
+            spot.Restore(paidBefore);
+        }
+        // In order: each one built offers the next, and a later one built hides it again.
+        foreach (BuildSpot spot in spots)
+        {
+            if (builtIds.Contains(spot.Id))
+            {
+                spot.Build(false);
+            }
+        }
+        foreach (BuildSpot spot in first)
+        {
+            spot.Offer();
+        }
+    }
+
+    public List<string> BuiltIds()
+    {
+        List<string> ids = new List<string>();
+        foreach (BuildSpot spot in spots)
+        {
+            if (spot.IsBuilt)
+            {
+                ids.Add(spot.Id);
+            }
+        }
+        return ids;
+    }
+
+    public List<SpotPaid> PaidSoFar()
+    {
+        List<SpotPaid> paid = new List<SpotPaid>();
+        foreach (BuildSpot spot in spots)
+        {
+            if (!spot.IsBuilt && spot.Paid > 0)
+            {
+                SpotPaid each = new SpotPaid();
+                each.id = spot.Id;
+                each.paid = spot.Paid;
+                paid.Add(each);
+            }
+        }
+        return paid;
+    }
+}

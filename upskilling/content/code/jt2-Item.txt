@@ -1,0 +1,40 @@
+using System.Collections;
+using UnityEngine;
+
+// One orange, cup or note in the world. It hops from pile to pile: HopTo makes
+// it a child of where it's going and jumps it there, in a quarter of a second.
+// Value is a note's dollars; the other items leave it at 0.
+public class Item : MonoBehaviour
+{
+    public const float HopSeconds = 0.25f;
+    const float HopHeight = 0.9f;
+
+    [SerializeField] ItemInfo info;
+
+    public ItemInfo Info { get { return info; } }
+    public int Value { get; set; }
+
+    // Jumps to its place, a little each frame. Session 9: DOTween does it in one call.
+    public void HopTo(Transform parent, Vector3 localPosition)
+    {
+        transform.SetParent(parent, true);
+        StopAllCoroutines();
+        StartCoroutine(Hop(localPosition));
+    }
+
+    IEnumerator Hop(Vector3 end)
+    {
+        Vector3 start = transform.localPosition;
+        Quaternion turned = transform.localRotation;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / HopSeconds)
+        {
+            Vector3 place = Vector3.Lerp(start, end, t);
+            place.y += Mathf.Sin(t * Mathf.PI) * HopHeight;
+            transform.localPosition = place;
+            transform.localRotation = Quaternion.Slerp(turned, Quaternion.identity, t);
+            yield return null;
+        }
+        transform.localPosition = end;
+        transform.localRotation = Quaternion.identity;
+    }
+}

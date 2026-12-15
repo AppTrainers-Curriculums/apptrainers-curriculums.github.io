@@ -1,0 +1,43 @@
+using System;
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+
+// A "+$15" that rises over a counter and fades. The NumberPool
+// reuses it, so Play sets everything the last use changed. One DOTween
+// Sequence does the rising and the fading together; the free DOTween has no
+// TextMeshPro fade, so the alpha is run with DOTween.To.
+public class FloatingNumber : MonoBehaviour
+{
+    const float RiseDistance = 1f;
+    const float Lifetime = 0.8f;
+
+    [SerializeField] TMP_Text text;
+
+    Sequence playing;
+
+    public event Action<FloatingNumber> Finished;
+
+    void OnDestroy()
+    {
+        playing?.Kill();
+    }
+
+    public void Play(string message, Color colour, Vector3 position)
+    {
+        transform.position = position;
+        text.text = message;
+        text.color = colour;
+        text.alpha = 1f;
+        playing?.Kill();
+        playing = DOTween.Sequence()
+            .Join(transform.DOMoveY(position.y + RiseDistance, Lifetime).SetEase(Ease.OutCubic))
+            .Join(DOTween.To(() => text.alpha, alpha => text.alpha = alpha, 0f, Lifetime).SetEase(Ease.InQuad))
+            .OnComplete(OnPlayed);
+    }
+
+    void OnPlayed()
+    {
+        Finished?.Invoke(this);
+    }
+}

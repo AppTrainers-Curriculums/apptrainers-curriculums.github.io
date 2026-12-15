@@ -1,0 +1,750 @@
+[
+  {
+    "n": 1,
+    "title": "How a tycoon works",
+    "result": "The loop on paper, and a chef who walks around the beach",
+    "homework": "",
+    "parts": [
+      {
+        "title": "The loop of a tycoon game",
+        "ideas": [
+          "Every tycoon repeats one loop: **make → sell → earn → spend → make more**.",
+          "It never ends. Each turn makes the next one bigger, and that's why people keep playing.",
+          "You'll build one piece of it in each session."
+        ],
+        "build": [
+          "Play the finished game for 10 minutes.",
+          "Draw its loop on paper: what do you make, who buys it, what do you spend the money on?",
+          "Find the same loop in another game you know: a farm, a restaurant, a factory."
+        ],
+        "check": "You can say what would happen to the game if one piece was missing."
+      },
+      {
+        "title": "The starting project",
+        "ideas": [
+          "The beach, the bars, the people and every connection are ready.",
+          "The scripts are attached, but their methods are empty: `// Session 4` says when you'll fill one in.",
+          "You write the **logic**. That's the part that makes it a tycoon."
+        ],
+        "build": [
+          "Unzip the starting project, and open it in Unity Hub: **Add → Add project from disk**. The first time takes a few minutes. Then open the scene `Juice Beach`.",
+          "Find the `Orange Bar` in the Hierarchy. Look at its parts: `Crate`, `Juicer`, `Counter`, `Cash Pile`.",
+          "Open `Counter.cs`, and read only the names of its methods."
+        ],
+        "fix": [
+          "Yellow warnings that say \"never used\" are normal. They go away as you fill in the methods."
+        ]
+      },
+      {
+        "title": "The chef",
+        "ideas": [
+          "`Move` is an **action**: the keys, a gamepad or the stick on the screen all give the same `Vector2`.",
+          "Read the input in `Update`. Move the body in `FixedUpdate`."
+        ],
+        "build": [
+          "Replace `Chef`.",
+          "Press Play, and walk with WASD, the arrows, or the stick on the screen."
+        ],
+        "check": "The chef walks, turns the way he goes, and stops at the edges. The camera follows.",
+        "code": [
+          {
+            "title": "Chef.cs",
+            "file": "jt1-Chef.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 2,
+    "title": "Make: fruit in your hands",
+    "result": "Oranges appear in the crate, and hop into your hands",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Piles",
+        "ideas": [
+          "This piece of the loop: **make**.",
+          "Crates, trays, hands and cash are all the same thing: a pile. So there's one script, `ItemPile`.",
+          "A pile is a **stack**: the last item on is the first one off.",
+          "A pile holds one kind of item. You can't mix oranges and cups."
+        ],
+        "build": [
+          "Replace `Item`. `HopTo` is a coroutine that jumps an item to its new place.",
+          "Replace `ItemPile`, and `Carrier`, the chef's hands."
+        ],
+        "code": [
+          {
+            "title": "Item.cs",
+            "file": "jt2-Item.txt"
+          },
+          {
+            "title": "ItemPile.cs",
+            "file": "jt2-ItemPile.txt"
+          },
+          {
+            "title": "Carrier.cs",
+            "file": "jt2-Carrier.txt"
+          }
+        ]
+      },
+      {
+        "title": "A place where you stand",
+        "ideas": [
+          "Every place in this game works the same way: stand in it, and things change hands, one at a time.",
+          "So that's written once, in a **base class**: `Station`.",
+          "`Trade` is `abstract`: each kind of station says what it trades."
+        ],
+        "build": [
+          "Replace `Station`."
+        ],
+        "code": [
+          {
+            "title": "Station.cs",
+            "file": "jt2-Station.txt"
+          }
+        ]
+      },
+      {
+        "title": "The crate",
+        "ideas": [
+          "A crate makes a fruit every few seconds, **up to a limit**.",
+          "The limit is important. Without it, waiting would be the best way to play."
+        ],
+        "build": [
+          "Replace `FruitCrate`.",
+          "Open `Data/Bars/Orange Bar`, and find **Crate Seconds**. Change it while you play."
+        ],
+        "check": "Oranges fill the crate, up to 12. Stand there, and four hop into your hands.",
+        "fix": [
+          "Nothing hops: is the chef's collider touching the mat?"
+        ],
+        "code": [
+          {
+            "title": "FruitCrate.cs",
+            "file": "jt2-FruitCrate.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "title": "Make: fruit into juice",
+    "result": "The juicer turns oranges into cups, and you carry them to the counter",
+    "homework": "",
+    "parts": [
+      {
+        "title": "One thing becomes another",
+        "ideas": [
+          "An orange is worth nothing. A cup of juice is worth $5. That step is called **production**.",
+          "The player always waits for the slowest step. That's the **bottleneck**, and later they'll pay to remove it."
+        ]
+      },
+      {
+        "title": "The juicer",
+        "ideas": [
+          "`progress` goes from 0 to 1, and then there's a cup.",
+          "It stops when the tray is full. Everything in a tycoon has a limit."
+        ],
+        "build": [
+          "Replace `Juicer`.",
+          "Play: which is slower, the crate or the juicer? Check your answer in `Orange Bar`'s numbers."
+        ],
+        "check": "The ring fills, and cups hop onto the tray.",
+        "code": [
+          {
+            "title": "Juicer.cs",
+            "file": "jt3-Juicer.txt"
+          }
+        ]
+      },
+      {
+        "title": "The counter",
+        "ideas": [
+          "The counter only takes cups for now. Customers come in the next session."
+        ],
+        "build": [
+          "Replace `Counter`.",
+          "Carry cups to the yellow mat, behind the counter."
+        ],
+        "check": "The cups move onto the counter.",
+        "fix": [
+          "The cups stay in your hands: you're holding oranges too. Empty your hands first."
+        ],
+        "code": [
+          {
+            "title": "Counter.cs",
+            "file": "jt3-Counter.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "title": "Sell: customers",
+    "result": "People walk in, queue, order, and leave with their juice",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Demand",
+        "ideas": [
+          "This piece of the loop: **sell**.",
+          "Customers are **demand**. Too few, and the juice is wasted. Too many, and they wait.",
+          "A queue shows the player what's wrong without any words."
+        ]
+      },
+      {
+        "title": "Walking",
+        "ideas": [
+          "A path is a `Queue` of points: take the first, walk there, take the next.",
+          "`Arrived` is an **event**. The walker doesn't know who's listening."
+        ],
+        "build": [
+          "Replace `Walker`."
+        ],
+        "code": [
+          {
+            "title": "Walker.cs",
+            "file": "jt4-Walker.txt"
+          }
+        ]
+      },
+      {
+        "title": "A customer's visit",
+        "ideas": [
+          "A customer is a **state machine**, like Gate Guard's skeletons.",
+          "It's always in one state, and only a few things can change it."
+        ],
+        "build": [
+          "Replace `Customer`.",
+          "Draw its states on paper, with the arrows between them."
+        ],
+        "table": [
+          [
+            "State",
+            "Until"
+          ],
+          [
+            "Arriving",
+            "it reaches the bar"
+          ],
+          [
+            "Queueing",
+            "it's at the front"
+          ],
+          [
+            "Ordering",
+            "it has all its cups"
+          ],
+          [
+            "Leaving",
+            "it's off the beach"
+          ]
+        ],
+        "code": [
+          {
+            "title": "Customer.cs",
+            "file": "jt4-Customer.txt"
+          }
+        ]
+      },
+      {
+        "title": "The queue, and who comes",
+        "ideas": [
+          "First come, first served: a `Queue<Customer>`.",
+          "The spawner always sends people to the shortest queue.",
+          "The more bars are open, the more customers come. So the game grows by itself."
+        ],
+        "build": [
+          "Replace `Counter` with its full version.",
+          "Replace `CustomerSpawner`."
+        ],
+        "check": "Customers queue, the bubble shows their order, and they leave with their cups when you stand at the counter.",
+        "fix": [
+          "Nobody is served: you must stay on the yellow mat, with cups on the counter."
+        ],
+        "code": [
+          {
+            "title": "Counter.cs",
+            "file": "jt4-Counter.txt"
+          },
+          {
+            "title": "CustomerSpawner.cs",
+            "file": "jt4-CustomerSpawner.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "title": "Earn: the money",
+    "result": "Each cup leaves cash, and you collect it",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Money you can feel",
+        "ideas": [
+          "This piece of the loop: **earn**.",
+          "The money could go straight to you. Instead, it waits in a pile, and you go and get it. Collecting is the reward, so let the player enjoy it."
+        ]
+      },
+      {
+        "title": "The wallet",
+        "ideas": [
+          "Only `Wallet` can change the money: `private set`.",
+          "`TrySpend` answers yes or no, so nobody can spend money they don't have."
+        ],
+        "build": [
+          "Replace `Wallet`, and `MoneyText`, which shows it."
+        ],
+        "code": [
+          {
+            "title": "Wallet.cs",
+            "file": "jt5-Wallet.txt"
+          },
+          {
+            "title": "MoneyText.cs",
+            "file": "jt5-MoneyText.txt"
+          }
+        ]
+      },
+      {
+        "title": "Selling",
+        "ideas": [
+          "The bar doesn't know about the cash, the sounds or the numbers on the screen. It only says: \"a cup was sold\".",
+          "That's what events are for. You can add a new listener without touching the bar."
+        ],
+        "build": [
+          "Replace `JuiceStand`, then `CashPile`.",
+          "Find everything that listens to `CupSold` and `CustomerServed`."
+        ],
+        "check": "Each cup leaves a note on the green mat. Walk over it, and the money goes up by $5 a cup.",
+        "code": [
+          {
+            "title": "JuiceStand.cs",
+            "file": "jt5-JuiceStand.txt"
+          },
+          {
+            "title": "CashPile.cs",
+            "file": "jt5-CashPile.txt"
+          }
+        ]
+      },
+      {
+        "title": "The numbers are data",
+        "ideas": [
+          "A bar's price and speed are in a **ScriptableObject**, not in the code.",
+          "A designer can balance the whole game without opening a script."
+        ],
+        "build": [
+          "Open the four bars in `Data/Bars`, and compare them.",
+          "Make orange juice cost $50. How does the game feel now? Put it back to $5."
+        ],
+        "table": [
+          [
+            "Bar",
+            "A cup",
+            "Crate",
+            "Machine"
+          ],
+          [
+            "Orange",
+            "$5",
+            "1.2 s",
+            "1.6 s"
+          ],
+          [
+            "Apple",
+            "$10",
+            "1.3 s",
+            "2 s"
+          ],
+          [
+            "Smoothie",
+            "$18",
+            "1.6 s",
+            "2.5 s"
+          ],
+          [
+            "Coconut",
+            "$32",
+            "2.2 s",
+            "2.5 s"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "n": 6,
+    "title": "Spend: build and grow",
+    "result": "You buy a second juicer, then a second bar. The loop is closed",
+    "homework": "Play your game for 15 minutes, and write down when you get bored. You'll need it next time.",
+    "parts": [
+      {
+        "title": "The loop closes",
+        "ideas": [
+          "This piece of the loop: **spend**.",
+          "Until now, money did nothing. Now it makes the next turn faster or bigger.",
+          "Two kinds of spending: a second juicer makes the **same bar faster**, and a new bar **earns more per cup**."
+        ]
+      },
+      {
+        "title": "A build spot",
+        "ideas": [
+          "It's one more `Station`: here, you trade money for a building.",
+          "It takes your money a little at a time, so you see it happen.",
+          "You can leave halfway. What you paid stays."
+        ],
+        "build": [
+          "Replace `BuildSpot`."
+        ],
+        "code": [
+          {
+            "title": "BuildSpot.cs",
+            "file": "jt6-BuildSpot.txt"
+          }
+        ]
+      },
+      {
+        "title": "One after another",
+        "ideas": [
+          "Each spot offers the next one, so there's always **one clear goal**.",
+          "The player always knows what they're saving for."
+        ],
+        "build": [
+          "Replace `BuildList`.",
+          "Look at the spots in `Build Spots`: their price, what they build, and what comes next."
+        ],
+        "check": "After $80, a second juicer appears, and the next spot is offered. Keep going until the Apple Bar opens.",
+        "fix": [
+          "No spot on the beach: check the **First** list on `Build Spots`."
+        ],
+        "code": [
+          {
+            "title": "BuildList.cs",
+            "file": "jt6-BuildList.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 7,
+    "title": "Balance, and a title screen",
+    "result": "Prices you chose yourself, and a title screen that starts the game",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Why each price is higher",
+        "ideas": [
+          "If prices stayed the same, everything would be bought in five minutes.",
+          "If they grow too fast, the player gives up.",
+          "Ask one question for each price: **how many minutes until I can buy it?** Good answers grow slowly: 2, 3, 4, 6…"
+        ],
+        "build": [
+          "Play with a timer. Write down when you buy each thing.",
+          "Use your notes from home: where did you get bored? Change **one** price there, and play again.",
+          "Let a classmate play, and watch without helping."
+        ],
+        "table": [
+          [
+            "Build",
+            "Price"
+          ],
+          [
+            "Second juicer",
+            "$80"
+          ],
+          [
+            "Apple crate, juicer, bar",
+            "$120, $150, $180"
+          ],
+          [
+            "Banana crate, blender, bar",
+            "$500, $650, $800"
+          ],
+          [
+            "Coconut crate, cutter, bar",
+            "$1,200, $1,500, $1,800"
+          ]
+        ],
+        "fix": [
+          "Change one number at a time. With two, you won't know which one helped."
+        ]
+      },
+      {
+        "title": "From scene to scene",
+        "ideas": [
+          "A fade hides the moment the new scene loads.",
+          "`LoadSceneAsync` loads it without freezing the screen."
+        ],
+        "build": [
+          "Replace `SceneFader`, then `TitleScreen`.",
+          "Open the scene `Juice Title`, press Play, and choose **New Game**."
+        ],
+        "check": "The title fades to the beach. **Continue** stays grey until the next session.",
+        "fix": [
+          "\"Scene couldn't be loaded\": both scenes must be in **File → Build Profiles → Scene List**."
+        ],
+        "code": [
+          {
+            "title": "SceneFader.cs",
+            "file": "jt7-SceneFader.txt"
+          },
+          {
+            "title": "TitleScreen.cs",
+            "file": "jt7-TitleScreen.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 8,
+    "title": "Never lose progress",
+    "result": "Close the game, open it again, and everything is still there",
+    "homework": "",
+    "parts": [
+      {
+        "title": "What to save",
+        "ideas": [
+          "A tycoon is played for days. Losing the save means losing the player.",
+          "Save as **little** as you can. Not the customers, the fruit or the cups: they come back in seconds.",
+          "Here it's only three things: the money, what's built, and what's half paid."
+        ]
+      },
+      {
+        "title": "Writing the file",
+        "ideas": [
+          "`JsonUtility` turns `SaveData` into text, and back.",
+          "Files go wrong: missing, damaged, locked. `try` and `catch` keep the game running.",
+          "A damaged file is kept beside the new one, so you can look at it."
+        ],
+        "build": [
+          "Read `SaveData`. Then replace `SaveSystem`."
+        ],
+        "code": [
+          {
+            "title": "SaveSystem.cs",
+            "file": "jt8-SaveSystem.txt"
+          }
+        ]
+      },
+      {
+        "title": "Building it all again",
+        "ideas": [
+          "Loading doesn't restore the beach. It **builds it again**, spot by spot, from the list of ids.",
+          "That's why a spot's id must never change."
+        ],
+        "build": [
+          "Replace `BuildList` and `BeachGame`, then `TitleScreen`.",
+          "Build something, go back to the Title with the button at the top right, and press **Continue**."
+        ],
+        "check": "Everything you built is there, with your money.",
+        "fix": [
+          "The money is there, but not the buildings: two spots have the same id."
+        ],
+        "code": [
+          {
+            "title": "BuildList.cs",
+            "file": "jt8-BuildList.txt"
+          },
+          {
+            "title": "BeachGame.cs",
+            "file": "jt8-BeachGame.txt"
+          },
+          {
+            "title": "TitleScreen.cs",
+            "file": "jt8-TitleScreen.txt"
+          }
+        ]
+      },
+      {
+        "title": "Break it on purpose",
+        "build": [
+          "Find `juice-tycoon-small.json`. This line prints its folder: `Debug.Log(Application.persistentDataPath);`",
+          "Give yourself $1,000,000 in the file, and continue.",
+          "Now delete half of the text, and continue. What does the Console say?"
+        ],
+        "check": "The game starts again, and doesn't crash."
+      }
+    ]
+  },
+  {
+    "n": 9,
+    "title": "Make it feel good",
+    "result": "Every sale pops, the money counts up, and the game stays smooth",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Why this matters",
+        "ideas": [
+          "The player repeats the loop hundreds of times. If each turn feels good, they stay.",
+          "This is called **juice**: small reactions to everything you do."
+        ]
+      },
+      {
+        "title": "Reuse, don't destroy",
+        "ideas": [
+          "A busy beach makes hundreds of oranges an hour. Making and destroying them creates garbage, and the game stutters.",
+          "A **pool** switches an object off and uses it again later.",
+          "Nothing else changes: everyone still calls `Get` and `Release`."
+        ],
+        "build": [
+          "Watch the Hierarchy while you play: items come and go.",
+          "Replace `ItemPool`, and watch again."
+        ],
+        "check": "After a minute, no new items are made: the same ones switch on and off.",
+        "code": [
+          {
+            "title": "ItemPool.cs",
+            "file": "jt9-ItemPool.txt"
+          }
+        ]
+      },
+      {
+        "title": "DOTween",
+        "ideas": [
+          "DOTween is a free package that most Unity games use.",
+          "A **tween** moves a value from here to there, over some time, with a curve.",
+          "The money counts up instead of jumping, and a new building pops out of the sand."
+        ],
+        "build": [
+          "On the Asset Store, with your own Unity account, find **DOTween (HOTween v2)** and choose **Add to My Assets**.",
+          "In Unity: **Window → Package Management → Package Manager → My Assets**. Download it, and import it.",
+          "Then replace `Item`, `MoneyText`, `BuildSpot` and `PunchOnClick`. Compare the new `HopTo` with your coroutine: one call does it all.",
+          "Change `Ease.OutBack` in `BuildSpot` to `OutBounce`, then `Linear`. Which one feels best?"
+        ],
+        "check": "Buy something: it pops up, and the money counts down.",
+        "code": [
+          {
+            "title": "Item.cs",
+            "file": "jt9-Item.txt"
+          },
+          {
+            "title": "MoneyText.cs",
+            "file": "jt9-MoneyText.txt"
+          },
+          {
+            "title": "BuildSpot.cs",
+            "file": "jt9-BuildSpot.txt"
+          },
+          {
+            "title": "PunchOnClick.cs",
+            "file": "jt9-PunchOnClick.txt"
+          }
+        ]
+      },
+      {
+        "title": "Numbers that fly",
+        "ideas": [
+          "\"+$15\" over the counter tells the player exactly what they earned, and where."
+        ],
+        "build": [
+          "Replace `FloatingNumber`, `NumberPool`, then `SaleNumbers`."
+        ],
+        "check": "Each customer who pays sends a number up from the counter.",
+        "code": [
+          {
+            "title": "FloatingNumber.cs",
+            "file": "jt9-FloatingNumber.txt"
+          },
+          {
+            "title": "NumberPool.cs",
+            "file": "jt9-NumberPool.txt"
+          },
+          {
+            "title": "SaleNumbers.cs",
+            "file": "jt9-SaleNumbers.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 10,
+    "title": "Ads, the Web, and your own idea",
+    "result": "The finished game in a browser, with an ad that players choose to watch",
+    "homework": "Add your own feature to the game, and bring it to the next class. Be ready to explain which part of the loop it changes.",
+    "parts": [
+      {
+        "title": "How free games earn",
+        "ideas": [
+          "A good ad is a **trade**: 30 seconds for something the player wants.",
+          "Never interrupt them. Always say what they get.",
+          "Here, it doubles every sale for 3 minutes. It changes the **earn** part of the loop."
+        ]
+      },
+      {
+        "title": "One interface, two kinds of ads",
+        "ideas": [
+          "Real ads only work on phones. On the Web, a pretend one plays.",
+          "`IAdService` is an **interface**: a list of what an ad service can do. The game doesn't know which one it's using."
+        ],
+        "build": [
+          "Read `IAdService`, then `AdServiceProvider`: who decides which one is used?",
+          "Replace `PretendAds`, `IncomeBoost`, then `BoostOffer`.",
+          "Press the TV at the top of the screen."
+        ],
+        "check": "After the ad, every price tag shows double.",
+        "code": [
+          {
+            "title": "PretendAds.cs",
+            "file": "jt10-PretendAds.txt"
+          },
+          {
+            "title": "IncomeBoost.cs",
+            "file": "jt10-IncomeBoost.txt"
+          },
+          {
+            "title": "BoostOffer.cs",
+            "file": "jt10-BoostOffer.txt"
+          }
+        ]
+      },
+      {
+        "title": "Build it for the Web",
+        "build": [
+          "**File → Build Profiles → Web → Switch Platform**.",
+          "In the **Scene List**, `Juice Title` comes first, then `Juice Beach`.",
+          "**Player Settings → Publishing Settings → Compression Format** → **Disabled**. Then **Build**.",
+          "Zip what's inside the build folder, and upload it to itch.io as an HTML game."
+        ],
+        "check": "Your game opens in a browser, and saves your progress."
+      },
+      {
+        "title": "Make it your own",
+        "ideas": [
+          "You know how a tycoon is built now. Pick one thing to add.",
+          "First answer: **which part of the loop does it change?** Then: which numbers does it need, and which script does it touch?"
+        ],
+        "table": [
+          [
+            "Idea",
+            "What it changes"
+          ],
+          [
+            "Upgrades: faster juicers, better prices",
+            "Make or earn faster"
+          ],
+          [
+            "A helper who carries the fruit",
+            "The loop runs without you"
+          ],
+          [
+            "Tables, where customers leave a tip",
+            "Each customer pays more"
+          ],
+          [
+            "Money while the game is closed",
+            "The loop never stops"
+          ]
+        ]
+      }
+    ]
+  }
+]

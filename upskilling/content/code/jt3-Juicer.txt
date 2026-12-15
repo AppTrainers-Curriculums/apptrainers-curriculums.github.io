@@ -1,0 +1,58 @@
+using System;
+using UnityEngine;
+
+// A juicer, a blender or a coconut cutter: the same script with other numbers.
+// Stand by it with fruit and it takes them. While it has fruit, it makes a cup
+// every few seconds onto its tray. Stand by it with empty hands, or with the
+// same cups, to pick the cups up.
+public class Juicer : Station
+{
+    [SerializeField] JuiceStand stand;
+    [SerializeField] ItemPile cups;         // the tray
+    [SerializeField] Transform hopper;      // where the fruit goes in
+    [SerializeField] ItemPool pool;
+    [SerializeField] ProgressRing ring;
+    [SerializeField] int fruitCapacity = 6;
+
+    int fruit;
+    float progress;     // 0 to 1: how far the next cup is
+
+    public int Fruit { get { return fruit; } }
+    public int FruitRoom { get { return fruitCapacity - fruit; } }
+    public int CupCount { get { return cups.Count; } }
+
+    public event Action CupMade;
+
+    protected override void Update()
+    {
+        base.Update();
+        if (fruit > 0 && !cups.IsFull)
+        {
+            progress += Time.deltaTime / stand.SecondsPerCup;
+            if (progress >= 1f)
+            {
+                progress = 0f;
+                fruit--;
+                cups.Add(pool.Get(stand.Info.Cup, hopper.position));
+                CupMade?.Invoke();
+            }
+        }
+        ring.Show(progress, fruit);
+    }
+
+    protected override void Trade(Carrier carrier)
+    {
+        ItemPile hands = carrier.Hands;
+        if (hands.TopInfo == stand.Info.Fruit && fruit < fruitCapacity)
+        {
+            Item item = hands.Take();
+            item.HopTo(hopper, Vector3.zero);
+            pool.Release(item, Item.HopSeconds);     // it goes in, then it's juice
+            fruit++;
+        }
+        else if (!cups.IsEmpty && carrier.CanTake(stand.Info.Cup))
+        {
+            hands.Add(cups.Take());
+        }
+    }
+}

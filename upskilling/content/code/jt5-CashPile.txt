@@ -1,0 +1,53 @@
+using UnityEngine;
+
+// Where a bar's money waits for you: a pile of notes, one for each cup sold.
+// Walk over it and each note hops to you, into the
+// Wallet. When the pile is full, the money goes on the top note.
+public class CashPile : Station
+{
+    [SerializeField] JuiceStand stand;
+    [SerializeField] ItemPile notes;
+    [SerializeField] ItemInfo note;
+    [SerializeField] ItemPool pool;
+    [SerializeField] Wallet wallet;
+
+    // Waiting here: a save counts it as yours.
+    public int Total { get; private set; }
+
+    void OnEnable()
+    {
+        stand.CupSold += AddNote;
+    }
+
+    protected override void OnDisable()
+    {
+        base.OnDisable();
+        stand.CupSold -= AddNote;
+    }
+
+    void AddNote(int dollars)
+    {
+        Total += dollars;
+        if (notes.IsFull)
+        {
+            notes.Peek().Value += dollars;
+            return;
+        }
+        Item item = pool.Get(note, stand.Counter.transform.position + Vector3.up);
+        item.Value = dollars;
+        notes.Add(item);
+    }
+
+    protected override void Trade(Carrier carrier)
+    {
+        if (notes.IsEmpty)
+        {
+            return;
+        }
+        Item item = notes.Take();
+        Total -= item.Value;
+        wallet.Add(item.Value);
+        item.HopTo(carrier.transform, Vector3.up * 1.2f);
+        pool.Release(item, Item.HopSeconds);
+    }
+}

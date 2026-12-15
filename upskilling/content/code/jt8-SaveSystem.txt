@@ -1,0 +1,91 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+// Reads and writes the save file in the folder Unity keeps for each game's
+// files (Application.persistentDataPath). A file can be missing or damaged,
+// so reading and writing are wrapped in try / catch: a bad file must never
+// stop the game.
+public static class SaveSystem
+{
+    const string FileName = "juice-tycoon-small.json";
+    const string DamagedName = "juice-tycoon-small.bad.json";
+
+    static string FilePath { get { return Path.Combine(Application.persistentDataPath, FileName); } }
+
+    public static bool HasSave { get { return File.Exists(FilePath); } }
+
+    // The saved game, or a new one when there's none (the first run) or it's damaged.
+    public static SaveData Load()
+    {
+        if (!HasSave)
+        {
+            return new SaveData();
+        }
+        string json;
+        try
+        {
+            json = File.ReadAllText(FilePath);
+        }
+        catch (IOException exception)
+        {
+            Debug.LogError($"{FileName} couldn't be read: {exception.Message}");
+            return new SaveData();
+        }
+        try
+        {
+            SaveData data = JsonUtility.FromJson<SaveData>(json);
+            if (data == null)
+            {
+                Debug.LogWarning("The save file is empty: starting a new game.");
+                return new SaveData();
+            }
+            return data;
+        }
+        catch (ArgumentException exception)
+        {
+            KeepDamagedFile(exception);
+            return new SaveData();
+        }
+    }
+
+    public static void Save(SaveData data)
+    {
+        try
+        {
+            File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
+        }
+        catch (IOException exception)
+        {
+            Debug.LogError($"{FileName} couldn't be written: {exception.Message}");
+        }
+    }
+
+    // New Game. Only this game's file: in the
+    // Editor, every game in the project shares the folder.
+    public static void Delete()
+    {
+        try
+        {
+            File.Delete(FilePath);
+        }
+        catch (IOException exception)
+        {
+            Debug.LogError($"{FileName} couldn't be deleted: {exception.Message}");
+        }
+    }
+
+    // JsonUtility couldn't read the file: keep it to look at, and start again without it.
+    static void KeepDamagedFile(ArgumentException exception)
+    {
+        Debug.LogError($"{FileName} is damaged, so the game starts again without it. The old file is kept as {DamagedName}.\n{exception.Message}");
+        try
+        {
+            File.Copy(FilePath, Path.Combine(Application.persistentDataPath, DamagedName), true);
+        }
+        catch (IOException copyException)
+        {
+            Debug.LogWarning($"The damaged file couldn't be kept: {copyException.Message}");
+        }
+    }
+}

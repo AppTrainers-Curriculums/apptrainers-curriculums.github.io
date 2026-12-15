@@ -1,0 +1,34 @@
+using TMPro;
+using UnityEngine;
+
+// The money at the top.
+public class MoneyText : MonoBehaviour
+{
+    [SerializeField] Wallet wallet;
+    [SerializeField] TMP_Text text;
+
+    void OnEnable()
+    {
+        wallet.MoneyChanged += OnMoneyChanged;
+    }
+
+    void OnDisable()
+    {
+        wallet.MoneyChanged -= OnMoneyChanged;
+    }
+
+    void Start()
+    {
+        Show(wallet.Money);
+    }
+
+    void OnMoneyChanged(int money)
+    {
+        Show(money);
+    }
+
+    void Show(int money)
+    {
+        text.text = "$" + NumberFormat.Money(money);
+    }
+}

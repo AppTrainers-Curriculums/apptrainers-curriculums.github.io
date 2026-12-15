@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Walks a path: a Queue of points, taken one at a time, at a steady speed,
+// turning to face the way it goes. It tells its Animator how fast, and raises
+// Arrived at the end of the path. Customers use it.
+public class Walker : MonoBehaviour
+{
+    static readonly int SpeedId = Animator.StringToHash("Speed");
+    static readonly int PaceId = Animator.StringToHash("Pace");
+
+    [SerializeField] float speed = 2.4f;               // metres a second
+    [SerializeField] float turnDegreesPerSecond = 540f;
+    [SerializeField] Animator animator;
+
+    readonly Queue<Vector3> path = new Queue<Vector3>();
+
+    public bool IsWalking { get { return path.Count > 0; } }
+    public float Speed { get { return speed; } }
+
+    public event Action Arrived;
+
+    public void WalkTo(params Vector3[] points)
+    {
+        path.Clear();
+        foreach (Vector3 point in points)
+        {
+            path.Enqueue(point);
+        }
+    }
+
+    public void FaceTowards(Vector3 point)
+    {
+        Vector3 direction = point - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            transform.rotation = Quaternion.LookRotation(direction);
+        }
+    }
+
+    void Update()
+    {
+        if (path.Count == 0)
+        {
+            Animate(0f);
+            return;
+        }
+        Vector3 target = path.Peek();
+        target.y = transform.position.y;
+        Vector3 direction = target - transform.position;
+        float step = speed * Time.deltaTime;
+        if (direction.magnitude <= step)
+        {
+            transform.position = target;
+            path.Dequeue();
+            if (path.Count == 0)
+            {
+                Animate(0f);
+                Arrived?.Invoke();
+            }
+            return;
+        }
+        transform.position += direction.normalized * step;
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction),
+            turnDegreesPerSecond * Time.deltaTime);
+        Animate(speed);
+    }
+
+    void Animate(float moving)
+    {
+        if (animator != null)
+        {
+            animator.SetFloat(SpeedId, moving);
+            animator.SetFloat(PaceId, moving > 0.1f ? 1f : 0f);
+        }
+    }
+}

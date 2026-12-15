@@ -1,0 +1,33 @@
+using DG.Tweening;
+using UnityEngine;
+
+// One orange, cup or note in the world. It hops from pile to pile: HopTo makes
+// it a child of where it's going and jumps it there, in a quarter of a second.
+// DOTween does the jump in one call. Value is a note's dollars; the other items leave it at 0.
+public class Item : MonoBehaviour
+{
+    public const float HopSeconds = 0.25f;
+    const float HopHeight = 0.9f;
+
+    [SerializeField] ItemInfo info;
+
+    Sequence hopping;
+
+    public ItemInfo Info { get { return info; } }
+    public int Value { get; set; }
+
+    public void HopTo(Transform parent, Vector3 localPosition)
+    {
+        transform.SetParent(parent, true);
+        hopping?.Kill();
+        hopping = DOTween.Sequence()
+            .Join(transform.DOLocalJump(localPosition, HopHeight, 1, HopSeconds))
+            .Join(transform.DOLocalRotateQuaternion(Quaternion.identity, HopSeconds));
+    }
+
+    // Put back in the pool mid-hop: the hop stops with it.
+    void OnDisable()
+    {
+        hopping?.Kill();
+    }
+}

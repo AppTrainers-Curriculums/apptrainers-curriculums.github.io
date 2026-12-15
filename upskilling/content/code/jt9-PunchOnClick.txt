@@ -1,0 +1,38 @@
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Every candy button bounces when it's pressed: a punch in scale, with DOTween.
+// On the Candy Button prefab, so every button in the game has it.
+[RequireComponent(typeof(Button))]
+public class PunchOnClick : MonoBehaviour
+{
+    [SerializeField] float strength = 0.12f;
+    [SerializeField] float duration = 0.2f;
+
+    Button button;
+
+    void Awake()
+    {
+        button = GetComponent<Button>();
+    }
+
+    void OnEnable()
+    {
+        button.onClick.AddListener(Punch);
+    }
+
+    void OnDisable()
+    {
+        button.onClick.RemoveListener(Punch);
+        transform.DOKill();
+        transform.localScale = Vector3.one;
+    }
+
+    void Punch()
+    {
+        transform.DOComplete();
+        // Linked: the tween stops if the button goes away first.
+        transform.DOPunchScale(Vector3.one * strength, duration, 6).SetLink(gameObject);
+    }
+}

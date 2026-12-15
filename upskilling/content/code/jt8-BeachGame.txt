@@ -1,0 +1,75 @@
+using UnityEngine;
+
+// The Beach scene's start and its saving. It loads the save, builds again
+// everything that was built, and saves every 30 seconds, when a phone sends the
+// game to the background, when the game quits, and when you go back to the Title.
+public class BeachGame : MonoBehaviour
+{
+    [SerializeField] Wallet wallet;
+    [SerializeField] CashPile[] cashPiles;
+    [SerializeField] BuildList buildList;
+    [SerializeField] SceneFader fader;
+    [SerializeField] float autosaveSeconds = 30f;
+
+    float nextSaveTime;
+    bool hasLoaded;         // saving before the save is loaded would write a new game over it
+
+    void Start()
+    {
+        SaveData data = SaveSystem.Load();
+        wallet.Restore(data.money);
+        buildList.Restore(data.built, data.paid);
+        hasLoaded = true;
+        nextSaveTime = Time.unscaledTime + autosaveSeconds;
+    }
+
+    void Update()
+    {
+        if (Time.unscaledTime >= nextSaveTime)
+        {
+            Save();
+            nextSaveTime = Time.unscaledTime + autosaveSeconds;
+        }
+    }
+
+    // A phone switching to another app; a browser tab hidden.
+    void OnApplicationPause(bool isPaused)
+    {
+        if (isPaused)
+        {
+            Save();
+        }
+    }
+
+    void OnApplicationQuit()
+    {
+        Save();
+    }
+
+    // The Title button on the top bar.
+    public void BackToTitle()
+    {
+        Save();
+        fader.FadeTo("Juice Title");
+    }
+
+    public void Save()
+    {
+        if (!hasLoaded)
+        {
+            return;
+        }
+
+        SaveData data = new SaveData();
+
+        // The notes still on the cash piles are yours: they're saved as money.
+        data.money = wallet.Money;
+        foreach (CashPile pile in cashPiles)
+        {
+            data.money += pile.Total;
+        }
+        data.built = buildList.BuiltIds();
+        data.paid = buildList.PaidSoFar();
+        SaveSystem.Save(data);
+    }
+}

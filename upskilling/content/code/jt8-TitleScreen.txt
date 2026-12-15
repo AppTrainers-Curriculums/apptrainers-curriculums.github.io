@@ -1,0 +1,58 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// The Title scene's buttons. New Game asks before it deletes a save.
+public class TitleScreen : MonoBehaviour
+{
+    [SerializeField] Button continueButton;
+    [SerializeField] TMP_Text continueDetail;    // the money in the save
+    [SerializeField] GameObject confirmNewGame;
+    [SerializeField] GameObject quitButton;
+    [SerializeField] SceneFader fader;
+
+    void Start()
+    {
+        confirmNewGame.SetActive(false);
+
+        // A web page can't quit itself: there's no Quit on the Web.
+        quitButton.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
+
+        continueButton.interactable = SaveSystem.HasSave;
+        continueDetail.text = SaveSystem.HasSave ? "$" + NumberFormat.Money(SaveSystem.Load().money) : "";
+    }
+
+    public void Continue()
+    {
+        fader.FadeTo("Juice Beach");
+    }
+
+    // New Game: straight in with no save; asks first when there is one.
+    public void AskNewGame()
+    {
+        if (SaveSystem.HasSave)
+        {
+            confirmNewGame.SetActive(true);
+        }
+        else
+        {
+            StartNewGame();
+        }
+    }
+
+    public void StartNewGame()
+    {
+        SaveSystem.Delete();
+        fader.FadeTo("Juice Beach");
+    }
+
+    public void CancelNewGame()
+    {
+        confirmNewGame.SetActive(false);
+    }
+
+    public void Quit()
+    {
+        Application.Quit();
+    }
+}

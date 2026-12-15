@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Sends a customer to an open bar every few seconds, to the one with the
+// shortest queue: the more bars are open, the more often. Customers come from
+// a pool of a fixed size, so when all of them are on the beach, nobody else
+// comes until one leaves.
+public class CustomerSpawner : MonoBehaviour
+{
+    [SerializeField] Customer[] looks;
+    [SerializeField] int poolSize = 16;
+    [SerializeField] float secondsPerBar = 3f;
+    [SerializeField] JuiceStand[] stands;
+    [SerializeField] ItemPool items;
+    [SerializeField] Transform westEnd;     // the boardwalk's two ends
+    [SerializeField] Transform eastEnd;
+
+    readonly Stack<Customer> sleeping = new Stack<Customer>();
+    float nextCustomer = 1f;
+
+    void Awake()
+    {
+        for (int i = 0; i < poolSize; i++)
+        {
+            Customer customer = Instantiate(looks[i % looks.Length], transform);
+            customer.gameObject.SetActive(false);
+            customer.Left += OnLeft;
+            sleeping.Push(customer);
+        }
+    }
+
+    void Update()
+    {
+        if (Time.time < nextCustomer)
+        {
+            return;
+        }
+        int open = 0;
+        Counter shortest = null;
+        foreach (JuiceStand stand in stands)
+        {
+            if (!stand.IsOpen)
+            {
+                continue;
+            }
+            open++;
+            if (!stand.Counter.IsFull && (shortest == null || stand.Counter.QueueLength < shortest.QueueLength))
+            {
+                shortest = stand.Counter;
+            }
+        }
+        nextCustomer = Time.time + secondsPerBar / Mathf.Max(1, open);
+        if (shortest == null || sleeping.Count == 0)
+        {
+            return;
+        }
+        bool fromWest = Random.value < 0.5f;
+        Customer customer = sleeping.Pop();
+        customer.gameObject.SetActive(true);
+        customer.Visit(shortest, items,
+            fromWest ? westEnd.position : eastEnd.position,
+            fromWest ? eastEnd.position : westEnd.position);
+    }
+
+    void OnLeft(Customer customer)
+    {
+        customer.EmptyHands();
+        customer.gameObject.SetActive(false);
+        sleeping.Push(customer);
+    }
+}

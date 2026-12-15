@@ -1,0 +1,43 @@
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+
+// The money at the top. It counts up (or down) to each new amount instead of
+// jumping: DOTween.To runs a number from where it is to where it's going.
+public class MoneyText : MonoBehaviour
+{
+    [SerializeField] Wallet wallet;
+    [SerializeField] TMP_Text text;
+    [SerializeField] float countTime = 0.4f;
+
+    int shown;
+    Tween counting;
+
+    void OnEnable()
+    {
+        wallet.MoneyChanged += OnMoneyChanged;
+    }
+
+    void OnDisable()
+    {
+        wallet.MoneyChanged -= OnMoneyChanged;
+        counting?.Kill();
+    }
+
+    void Start()
+    {
+        Show(wallet.Money);
+    }
+
+    void OnMoneyChanged(int money)
+    {
+        counting?.Kill();
+        counting = DOTween.To(() => shown, Show, money, countTime).SetEase(Ease.OutQuad);
+    }
+
+    void Show(int money)
+    {
+        shown = money;
+        text.text = "$" + NumberFormat.Money(money);
+    }
+}

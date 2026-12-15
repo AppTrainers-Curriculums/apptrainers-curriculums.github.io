@@ -1,0 +1,49 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+
+// Ads that aren't: a panel that says an ad would play here, counts down, and
+// then does what a real ad would. It works everywhere, so the Web and PC
+// builds, where no ad SDK runs, still offer the rewards, and anyone can test
+// the game's side of ads without an account.
+public class PretendAds : MonoBehaviour, IAdService
+{
+    [SerializeField] GameObject panel;
+    [SerializeField] TMP_Text countdownText;
+    [SerializeField] float adSeconds = 5f;
+
+    bool isShowing;
+
+    public bool RewardedReady { get { return !isShowing; } }
+
+    void Awake()
+    {
+        panel.SetActive(false);
+    }
+
+    public void ShowRewarded(Action onRewarded)
+    {
+        StartCoroutine(Play(onRewarded));
+    }
+
+    public void ShowInterstitial(Action onClosed)
+    {
+        StartCoroutine(Play(onClosed));
+    }
+
+    // Unscaled time: an ad plays on whatever else the game is doing.
+    IEnumerator Play(Action whenDone)
+    {
+        isShowing = true;
+        panel.SetActive(true);
+        for (float left = adSeconds; left > 0f; left -= Time.unscaledDeltaTime)
+        {
+            countdownText.text = Mathf.CeilToInt(left).ToString();
+            yield return null;
+        }
+        panel.SetActive(false);
+        isShowing = false;
+        whenDone?.Invoke();
+    }
+}

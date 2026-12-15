@@ -1,0 +1,50 @@
+using UnityEngine;
+
+// A place you stand to trade: a crate, a juicer, a counter, a cash pile, a
+// build spot. Its collider is a trigger. While you stand in it, Trade is called
+// every tradeSeconds, so things change hands one at a time. What's traded is
+// each kind's own business: Station is abstract, and each kind says what with
+// override Trade.
+[RequireComponent(typeof(Collider))]
+public abstract class Station : MonoBehaviour
+{
+    [SerializeField] float tradeSeconds = 0.15f;
+
+    Carrier inside;
+    float nextTrade;
+
+    protected bool IsAnyoneInside { get { return inside != null; } }
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.TryGetComponent(out Carrier carrier))
+        {
+            inside = carrier;
+        }
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (other.TryGetComponent(out Carrier _))
+        {
+            inside = null;
+        }
+    }
+
+    // A station switched off forgets who stood in it.
+    protected virtual void OnDisable()
+    {
+        inside = null;
+    }
+
+    protected virtual void Update()
+    {
+        if (inside != null && Time.time >= nextTrade)
+        {
+            nextTrade = Time.time + tradeSeconds;
+            Trade(inside);
+        }
+    }
+
+    protected abstract void Trade(Carrier carrier);
+}

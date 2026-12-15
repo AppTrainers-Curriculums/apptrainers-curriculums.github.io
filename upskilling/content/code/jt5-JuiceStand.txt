@@ -1,0 +1,49 @@
+using System;
+using UnityEngine;
+
+// One bar: the Orange Bar, the Apple Bar. It knows its numbers (its BarInfo)
+// and its counter. The counter calls Sell; CupSold tells the cash pile, and
+// CustomerServed tells the sounds and the numbers that float up.
+public class JuiceStand : MonoBehaviour
+{
+    [SerializeField] BarInfo info;
+    [SerializeField] Counter counter;
+    [SerializeField] IncomeBoost boost;
+
+    public BarInfo Info { get { return info; } }
+    public Counter Counter { get { return counter; } }
+    public bool IsOpen { get { return counter.gameObject.activeInHierarchy; } }
+    public float SecondsPerCup { get { return info.MachineSeconds; } }
+
+    // A cup's price now: doubled while the ad's boost runs.
+    public int Price { get { return info.Price * boost.Factor; } }
+
+    public event Action<int> CupSold;           // the money for one cup
+    public event Action<int> CustomerServed;    // the money for the whole order
+    public event Action Changed;                // the price changed
+
+    void OnEnable()
+    {
+        boost.Changed += OnBoostChanged;
+    }
+
+    void OnDisable()
+    {
+        boost.Changed -= OnBoostChanged;
+    }
+
+    void OnBoostChanged()
+    {
+        Changed?.Invoke();
+    }
+
+    public void Sell(int cups)
+    {
+        int price = Price;
+        for (int i = 0; i < cups; i++)
+        {
+            CupSold?.Invoke(price);
+        }
+        CustomerServed?.Invoke(cups * price);
+    }
+}

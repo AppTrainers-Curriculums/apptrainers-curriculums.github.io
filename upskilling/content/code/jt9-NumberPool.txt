@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Floating numbers, pooled. Get pops a sleeping one off the stack, or makes a new
+// one when it's empty; Release switches one off and pushes it back. With four
+// bars selling, dozens rise every minute: none is made or
+// destroyed after the first few.
+public class NumberPool : MonoBehaviour
+{
+    [SerializeField] FloatingNumber numberPrefab;
+    [SerializeField] int warmUpCount = 10;
+
+    readonly Stack<FloatingNumber> sleeping = new Stack<FloatingNumber>();
+
+    void Start()
+    {
+        for (int i = 0; i < warmUpCount; i++)
+        {
+            Release(Make());
+        }
+    }
+
+    public void Show(string message, Color colour, Vector3 position)
+    {
+        Get().Play(message, colour, position);
+    }
+
+    FloatingNumber Get()
+    {
+        FloatingNumber number;
+        if (sleeping.Count > 0)
+        {
+            number = sleeping.Pop();
+        }
+        else
+        {
+            number = Make();
+        }
+        number.gameObject.SetActive(true);
+        return number;
+    }
+
+    void Release(FloatingNumber number)
+    {
+        number.gameObject.SetActive(false);
+        sleeping.Push(number);
+    }
+
+    FloatingNumber Make()
+    {
+        FloatingNumber number = Instantiate(numberPrefab, transform);
+        number.Finished += Release;         // it comes back by itself when it's done
+        return number;
+    }
+}

@@ -20,10 +20,10 @@ const read = (f) => fs.readFileSync(path.join(HERE, 'content', f), 'utf8');
 const GAMES = [
   { name: 'Tank Arena', slug: 'tank-arena', sessions: 'tank-arena.json', what: 'A 2D tank battle, seen from above: four rounds of enemies that see you and fire back.' },
   { name: 'Gate Guard', what: 'A 3D tower defence: skeletons march on your gate, and you build the towers.' },
-  { name: 'Pocket Karts', what: 'A 3D kart racer with three tracks, rivals and saved records.' },
+  { name: 'Juice Tycoon', slug: 'juice-tycoon', sessions: 'juice-tycoon.json', what: 'A juice bar on the beach, for phones: make, sell, earn, and build the next bar.' },
   { name: 'Arena Online', what: 'The arena of a multiplayer game, built now and taken online at the end.' },
   { name: 'Card Table', what: 'A mobile card game, with tests, an editor tool and an Android build.' },
-  { name: 'Juice Tycoon', what: 'A juice bar for phones: animation, ads and online services.' },
+  { name: 'Juice Tycoon Online', what: 'The full juice bar, with online saves, leaderboards and messages.' },
 ];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

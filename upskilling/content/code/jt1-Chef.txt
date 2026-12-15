@@ -1,0 +1,59 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// You: the juice maker. The Move action (WASD, the arrows, a gamepad's stick,
+// and the thumb stick on the screen, which pretends to be a gamepad's) sets
+// the Rigidbody's velocity. The chef turns to face the way it walks, and tells
+// its Animator how fast it goes and whether its hands are full.
+[RequireComponent(typeof(Rigidbody))]
+public class Chef : MonoBehaviour
+{
+    static readonly int SpeedId = Animator.StringToHash("Speed");
+    static readonly int PaceId = Animator.StringToHash("Pace");
+    static readonly int CarryingId = Animator.StringToHash("Carrying");
+
+    [SerializeField] InputActionReference move;
+    [SerializeField] Animator animator;
+    [SerializeField] Carrier carrier;
+    [SerializeField] float speed = 4.5f;                // metres a second
+    [SerializeField] float turnDegreesPerSecond = 720f;
+
+    Rigidbody body;
+    Vector3 velocity;
+
+    void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+    }
+
+    // An action reads nothing until it's switched on. The chef
+    // switches its own on.
+    void OnEnable()
+    {
+        move.action.Enable();
+    }
+
+    // Read the input every frame; move the body in FixedUpdate, with the physics.
+    void Update()
+    {
+        Vector2 input = Vector2.ClampMagnitude(move.action.ReadValue<Vector2>(), 1f);
+        // The camera looks north: up on the stick walks into the screen, along z.
+        velocity = new Vector3(input.x, 0f, input.y) * speed;
+        float moving = velocity.magnitude;
+        animator.SetFloat(SpeedId, moving);
+        animator.SetFloat(PaceId, moving > 0.1f ? 1f : 0f);
+        animator.SetBool(CarryingId, carrier.IsCarrying);
+    }
+
+    // The Rigidbody's rotation is frozen, so bumping into a counter can't spin
+    // the chef; he turns only here, towards the way he's walking.
+    void FixedUpdate()
+    {
+        body.linearVelocity = new Vector3(velocity.x, body.linearVelocity.y, velocity.z);
+        if (velocity.sqrMagnitude > 0.01f)
+        {
+            Quaternion facing = Quaternion.LookRotation(velocity);
+            body.MoveRotation(Quaternion.RotateTowards(body.rotation, facing, turnDegreesPerSecond * Time.fixedDeltaTime));
+        }
+    }
+}

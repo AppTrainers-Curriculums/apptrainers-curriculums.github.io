@@ -1,0 +1,53 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Fades the screen from black when a scene starts, and to black before the next
+// one loads. Every scene has one. Buttons call FadeTo through their On Click ()
+// list in the Inspector, with the scene's name typed in: a Back button needs no
+// code of its own.
+public class SceneFader : MonoBehaviour
+{
+    [SerializeField] CanvasGroup curtain;
+    [SerializeField] float fadeTime = 0.35f;
+
+    bool isLoading;
+
+    void Start()
+    {
+        StartCoroutine(Fade(1f, 0f));
+    }
+
+    public void FadeTo(string sceneName)
+    {
+        if (isLoading)
+        {
+            return;     // a second click mustn't start a second load
+        }
+        isLoading = true;
+        StartCoroutine(FadeAndLoad(sceneName));
+    }
+
+    IEnumerator FadeAndLoad(string sceneName)
+    {
+        yield return StartCoroutine(Fade(0f, 1f));
+        AsyncOperation loading = SceneManager.LoadSceneAsync(sceneName);
+        while (!loading.isDone)
+        {
+            yield return null;
+        }
+    }
+
+    // Unscaled time, so it fades whatever Time.timeScale is.
+    IEnumerator Fade(float from, float to)
+    {
+        curtain.blocksRaycasts = true;
+        for (float t = 0f; t < fadeTime; t += Time.unscaledDeltaTime)
+        {
+            curtain.alpha = Mathf.Lerp(from, to, t / fadeTime);
+            yield return null;
+        }
+        curtain.alpha = to;
+        curtain.blocksRaycasts = to > 0f;
+    }
+}

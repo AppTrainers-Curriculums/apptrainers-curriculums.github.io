@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Every item on the beach, pooled: a sleeping Stack for each kind. Get wakes
+// one up (or makes one when none sleeps); Release puts it to sleep, after a
+// delay when it's still hopping into a juicer or the bin. A busy beach moves
+// hundreds of oranges, cups and notes an hour: after the first few, none is
+// made or destroyed.
+public class ItemPool : MonoBehaviour
+{
+    readonly Dictionary<ItemInfo, Stack<Item>> sleeping = new Dictionary<ItemInfo, Stack<Item>>();
+    readonly List<Item> releasing = new List<Item>();
+    readonly List<float> releaseTimes = new List<float>();
+
+    public Item Get(ItemInfo info, Vector3 position)
+    {
+        Item item;
+        if (sleeping.TryGetValue(info, out Stack<Item> stack) && stack.Count > 0)
+        {
+            item = stack.Pop();
+            item.transform.SetParent(null);
+        }
+        else
+        {
+            item = Instantiate(info.Prefab);
+        }
+        item.transform.SetPositionAndRotation(position, Quaternion.identity);
+        item.Value = 0;
+        item.gameObject.SetActive(true);
+        return item;
+    }
+
+    public void Release(Item item)
+    {
+        item.gameObject.SetActive(false);
+        item.transform.SetParent(transform);
+        if (!sleeping.TryGetValue(item.Info, out Stack<Item> stack))
+        {
+            stack = new Stack<Item>();
+            sleeping.Add(item.Info, stack);
+        }
+        stack.Push(item);
+    }
+
+    // Puts it to sleep after its hop has landed.
+    public void Release(Item item, float delay)
+    {
+        releasing.Add(item);
+        releaseTimes.Add(Time.time + delay);
+    }
+
+    void Update()
+    {
+        for (int i = releasing.Count - 1; i >= 0; i--)
+        {
+            if (Time.time >= releaseTimes[i])
+            {
+                Release(releasing[i]);
+                releasing.RemoveAt(i);
+                releaseTimes.RemoveAt(i);
+            }
+        }
+    }
+}

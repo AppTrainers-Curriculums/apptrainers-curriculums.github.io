@@ -1,0 +1,15 @@
+using UnityEngine;
+
+// Hands: a pile in front of the chest. Every station trades with them.
+public class Carrier : MonoBehaviour
+{
+    [SerializeField] ItemPile hands;
+
+    public ItemPile Hands { get { return hands; } }
+    public bool IsCarrying { get { return !hands.IsEmpty; } }
+
+    public bool CanTake(ItemInfo info)
+    {
+        return hands.CanAdd(info);
+    }
+}

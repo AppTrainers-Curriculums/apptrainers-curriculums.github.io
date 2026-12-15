@@ -1,0 +1,54 @@
+using System;
+using UnityEngine;
+
+// A crate that fills by itself: Produce adds a fruit every few seconds until
+// it's full. Stand by it, with empty hands or hands of the same fruit, and
+// the fruit hops onto your pile, one at a time. Not before its bar is open:
+// fruit with no juicer to go to would be stuck in your hands.
+public class FruitCrate : Station
+{
+    [SerializeField] JuiceStand stand;
+    [SerializeField] ItemPile fruit;
+    [SerializeField] ItemPool pool;
+    [SerializeField] int startWith = 6;
+
+    float nextFruit;
+
+    public event Action Picked;
+
+    void Start()
+    {
+        for (int i = 0; i < startWith; i++)
+        {
+            Produce();
+        }
+        nextFruit = Time.time + stand.Info.CrateSeconds;
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        if (Time.time >= nextFruit)
+        {
+            nextFruit = Time.time + stand.Info.CrateSeconds;
+            if (!fruit.IsFull)
+            {
+                Produce();
+            }
+        }
+    }
+
+    void Produce()
+    {
+        fruit.Add(pool.Get(stand.Info.Fruit, fruit.transform.position));
+    }
+
+    protected override void Trade(Carrier carrier)
+    {
+        if (stand.IsOpen && !fruit.IsEmpty && carrier.CanTake(stand.Info.Fruit))
+        {
+            carrier.Hands.Add(fruit.Take());
+            Picked?.Invoke();
+        }
+    }
+}

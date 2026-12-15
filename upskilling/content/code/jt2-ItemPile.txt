@@ -1,0 +1,63 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// A pile of items in rows and layers: a crate's oranges, a juicer's cups, a
+// counter's cups, a pile of notes, your hands. It's a Stack: the last item put
+// on is the first taken off, as with any real pile. A pile holds one kind of
+// item at a time: oranges, or orange juice, never both.
+public class ItemPile : MonoBehaviour
+{
+    [SerializeField] int capacity = 12;
+    [SerializeField] int columns = 1;
+    [SerializeField] int rows = 1;
+    [SerializeField] float spacing = 0.35f;
+
+    readonly Stack<Item> items = new Stack<Item>();
+
+    public int Count { get { return items.Count; } }
+    public bool IsEmpty { get { return items.Count == 0; } }
+    public bool IsFull { get { return items.Count >= capacity; } }
+
+    // What's on top: what the pile holds, or null when it's empty.
+    public ItemInfo TopInfo
+    {
+        get { return items.Count > 0 ? items.Peek().Info : null; }
+    }
+
+    public bool CanAdd(ItemInfo info)
+    {
+        return !IsFull && (IsEmpty || TopInfo == info);
+    }
+
+    // The item hops from wherever it is to its place on top.
+    public void Add(Item item)
+    {
+        Vector3 place = PlaceFor(items.Count, item.Info.Height);
+        items.Push(item);
+        item.HopTo(transform, place);
+    }
+
+    public Item Take()
+    {
+        return items.Pop();
+    }
+
+    // The top item, left where it is: a full cash pile adds to its top note.
+    public Item Peek()
+    {
+        return items.Peek();
+    }
+
+    // Where the item at this index sits: across, back, then up a layer.
+    Vector3 PlaceFor(int index, float height)
+    {
+        int perLayer = columns * rows;
+        int layer = index / perLayer;
+        int inLayer = index % perLayer;
+        int column = inLayer % columns;
+        int row = inLayer / columns;
+        float x = (column - (columns - 1) / 2f) * spacing;
+        float z = (row - (rows - 1) / 2f) * spacing;
+        return new Vector3(x, layer * height, z);
+    }
+}
