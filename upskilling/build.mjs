@@ -1,7 +1,10 @@
 // Builds the upskilling site for /upskilling/: one home page, and one page for each
 // class session. No install of its own: plain Node.
 //
-//   node upskilling/build.mjs     -> upskilling/dist/
+//   node upskilling/build.mjs     -> upskilling/dist/, and upskilling/dist-code/
+//
+// dist-code/ has the students' code pages, one a game, served at /<game>-code/. They
+// show the same code files, and never mention or link to /upskilling/.
 //
 // The text is in content/*.json and the code in content/code/. This repo is public, so
 // trainer's guides and answer keys never go here.
@@ -61,6 +64,26 @@ for (const g of GAMES.filter((x) => x.sessions)) {
 ${s.homework ? `<section class="home"><h2>Before next time</h2><p>${md(s.homework)}</p></section>` : ''}
 ${next ? `<p><a class="next" href="../${next.n}/">Session ${next.n}: ${esc(next.title)}</a></p>` : ''}</main>`));
   }
+}
+
+// The students' code pages: only the code, session by session.
+const CODE = path.join(HERE, 'dist-code');
+fs.rmSync(CODE, { recursive: true, force: true });
+for (const g of GAMES.filter((x) => x.sessions)) {
+  const sessions = JSON.parse(read(g.sessions));
+  const dir = path.join(CODE, `${g.slug}-code`);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.copyFileSync(path.join(HERE, 'site', 'style.css'), path.join(dir, 'style.css'));
+  const block = (c) => {
+    const text = read(`code/${c.file}`).trimEnd();
+    const lines = text.split('\n').length;
+    const pre = `<pre>${colour(text)}</pre>`;
+    return `<div class="code"><div><b>${esc(c.title)}</b><button data-copy>Copy</button></div>${lines > 30 ? `<details><summary>Show the code (${lines} lines)</summary>${pre}</details>` : pre}</div>`;
+  };
+  fs.writeFileSync(path.join(dir, 'index.html'), page(`${g.name}: the code`, '', `<header><div class="in"><h1>${esc(g.name)}: the code</h1>
+<p class="goal">In the order you build it. Copy a script, then replace everything in your file with it, unless its title says where to add it.</p>
+<nav class="tabs" aria-label="Sessions">${sessions.map((s) => `<a href="#session-${s.n}">Session ${s.n}</a>`).join('')}</nav></div></header>
+<main class="in">${sessions.map((s) => `<section id="session-${s.n}"><h2>Session ${s.n}: ${esc(s.title)}</h2>${s.parts.filter((p) => p.code).map((p) => `<h3>${esc(p.title)}</h3>${p.code.map(block).join('')}`).join('')}</section>`).join('')}</main>`));
 }
 
 fs.writeFileSync(path.join(DIST, 'index.html'), page('Unity upskilling', '', `<header class="front"><div class="in"><div><h1>From programmer to Unity developer</h1>

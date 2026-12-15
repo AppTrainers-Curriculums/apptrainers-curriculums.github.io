@@ -94,6 +94,8 @@ jobs:
         run: node upskilling/build.mjs
       - name: Put the upskilling site under /upskilling/
         run: cp -R upskilling/dist dist/upskilling
+      - name: Put the students' code pages at the root, as /<game>-code/
+        run: cp -R upskilling/dist-code/. dist/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

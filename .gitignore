@@ -3,6 +3,7 @@ node_modules/
 
 # build output
 dist/
+dist-code/
 .astro/
 
 # generated from content-src/ by scripts/import.mjs (run at build time)

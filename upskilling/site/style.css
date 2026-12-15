@@ -24,3 +24,4 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 .sessions{margin-top:16px}.sessions a{display:block;text-decoration:none;padding:6px 0}.sessions b{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}.sessions span{display:block;color:var(--soft);font-size:15px}
 .soon h2,.soon p{color:var(--soft)}:focus-visible{outline:3px solid #ec4a5a;outline-offset:2px}
 @media(max-width:760px){.front .in{grid-template-columns:1fr;gap:20px}}
+.code details{margin:0}.code summary{background:none;border-radius:0;font-size:15px}
