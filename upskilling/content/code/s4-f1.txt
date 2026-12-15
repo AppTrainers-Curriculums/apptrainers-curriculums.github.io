@@ -1,0 +1,6 @@
+    // Is the barrel pointing at the point, give or take a few degrees?
+    public bool IsAimedAt(Vector2 point, float degrees)
+    {
+        Vector2 direction = point - (Vector2)barrel.position;
+        return Vector2.Angle(barrel.up, direction) <= degrees;
+    }

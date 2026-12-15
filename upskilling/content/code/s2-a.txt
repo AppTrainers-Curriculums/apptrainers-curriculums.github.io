@@ -1,0 +1,6 @@
+Vector3 me = new Vector3(1, 2, 0);
+Vector3 target = new Vector3(4, 6, 0);
+Vector3 toTarget = target - me;
+Debug.Log(toTarget);               // (3.00, 4.00, 0.00)
+Debug.Log(toTarget.magnitude);     // 5
+Debug.Log(toTarget.normalized);    // (0.60, 0.80, 0.00)

@@ -1,0 +1,12 @@
+using UnityEngine;
+
+public class Spawner : MonoBehaviour
+{
+    [SerializeField] GameObject cratePrefab;
+
+    void Start()
+    {
+        GameObject crate = Instantiate(cratePrefab, new Vector3(2f, 4f, 0f), Quaternion.identity);
+        Destroy(crate, 3f);
+    }
+}

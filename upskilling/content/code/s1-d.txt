@@ -1,0 +1,16 @@
+using UnityEngine;
+
+public class Practice : MonoBehaviour
+{
+    [SerializeField] float speed = 2f;            // units per second
+
+    void Start()
+    {
+        Debug.Log("Hello from " + gameObject.name);
+    }
+
+    void Update()
+    {
+        transform.position += Vector3.right * speed * Time.deltaTime;
+    }
+}

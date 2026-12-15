@@ -1,0 +1,1131 @@
+[
+  {
+    "n": 1,
+    "title": "The Editor and the arena",
+    "result": "The arena: sand, eight walls, trees and barrels, all solid",
+    "homework": "Save your scene. Missing some trees or walls? Finish them before next time.",
+    "parts": [
+      {
+        "title": "Make the project",
+        "build": [
+          "**Unity Hub → New project → Universal 2D**, named `Tank Arena`."
+        ]
+      },
+      {
+        "title": "A tour of the Editor",
+        "ideas": [
+          "**Hierarchy**: the objects in this scene. **Project**: the files on disk.",
+          "**Inspector**: everything about the selected object.",
+          "**Scene**: where you build. **Game**: what the player sees. **Console**: messages and errors."
+        ],
+        "build": [
+          "Scroll to zoom, drag with the middle button to move, press **F** to find the selected object.",
+          "**W**, **E** and **R**: move, rotate and scale.",
+          "Press **Play**, change something, then stop. The change is gone."
+        ],
+        "fix": [
+          "Changes made while playing are lost when you stop."
+        ]
+      },
+      {
+        "title": "GameObjects and components",
+        "ideas": [
+          "A GameObject is an empty box. Its **components** make it something.",
+          "Every GameObject has a **Transform**: position, rotation, scale.",
+          "A child moves with its parent. The tank's barrel will use this."
+        ],
+        "build": [
+          "**GameObject → 2D Object → Sprites → Square**, named `Crate`, at `(0, 3, 0)`.",
+          "Another square, `Floor`, at `(0, -3, 0)`, **Scale** `(12, 1, 1)`, in another colour.",
+          "Drag one onto the other, move the parent, then undo."
+        ]
+      },
+      {
+        "title": "A first script, and values in the Inspector",
+        "ideas": [
+          "Unity calls `Start` once, and `Update` every frame. You never call them.",
+          "`Time.deltaTime` turns \"per frame\" into \"per second\", the same on every computer.",
+          "`[SerializeField]` shows a private field in the Inspector."
+        ],
+        "build": [
+          "In `Assets/Scripts`: right-click → **Create → MonoBehaviour Script**, named `Practice`.",
+          "Type the code, save, and drag the script onto `Crate`.",
+          "Press Play. Change **Speed** in the Inspector while it runs."
+        ],
+        "check": "The Console says \"Hello from Crate\", and the crate slides right.",
+        "fix": [
+          "The class name must match the file name.",
+          "Any red error in the Console stops Unity attaching scripts. Fix it first.",
+          "Once a script is attached, the Inspector's value wins. Changing `2f` in the code does nothing."
+        ],
+        "code": [
+          {
+            "title": "Practice.cs",
+            "file": "s1-d.txt"
+          }
+        ]
+      },
+      {
+        "title": "Collisions and triggers",
+        "ideas": [
+          "A **collider** is a shape that physics can touch. A **Rigidbody 2D** lets physics move the object.",
+          "Solid collider: things bump, and Unity calls `OnCollisionEnter2D`.",
+          "**Is Trigger**: things pass through, and Unity calls `OnTriggerEnter2D`. Shells will use this."
+        ],
+        "build": [
+          "Set the crate's **Speed** to `0`.",
+          "**Box Collider 2D** on both. **Rigidbody 2D** on `Crate`. Play: it falls and lands.",
+          "Add these two methods to `Practice`. Play again.",
+          "Tick **Is Trigger** on the floor: now it falls through."
+        ],
+        "fix": [
+          "No message? At least one of the two objects needs a Rigidbody 2D.",
+          "3D components (**Box Collider**, without \"2D\") ignore 2D ones."
+        ],
+        "code": [
+          {
+            "title": "Practice.cs: add inside the class",
+            "file": "s1-e.txt"
+          }
+        ]
+      },
+      {
+        "title": "Prefabs",
+        "ideas": [
+          "A **prefab** is a saved GameObject. Every copy follows it.",
+          "`Instantiate` makes a copy while the game runs. `Destroy` removes it."
+        ],
+        "build": [
+          "Turn the floor's **Is Trigger** off. Make a folder `Assets/Prefabs`, and drag `Crate` into it.",
+          "Drag three more crates into the scene. Change the prefab's colour: all of them change.",
+          "An empty GameObject, `Spawner`, with this script. Drag the prefab from the **Project** window into its field."
+        ],
+        "check": "A `Crate(Clone)` falls, and disappears after 3 seconds.",
+        "fix": [
+          "Never let a prefab create itself in `Start`: it never stops, and Unity freezes.",
+          "Drag the prefab from the Project window, not the crate in the scene."
+        ],
+        "code": [
+          {
+            "title": "Spawner.cs",
+            "file": "s1-f.txt"
+          }
+        ]
+      },
+      {
+        "title": "The ground and the walls",
+        "ideas": [
+          "100 pixels make 1 unit, so a 75-pixel tank is 0.75 units wide.",
+          "**Tiled** repeats a sprite like floor tiles. The sprite needs **Mesh Type: Full Rect**."
+        ],
+        "build": [
+          "Delete the practice objects. **File → Save As** `Assets/Scenes/TankArena.unity`.",
+          "Folders `Sprites`, `Audio` and `Materials`. Copy in the art and the six sounds.",
+          "**Main Camera**: **Size** `8.5`, **Background** a solid colour, `#3B3326`.",
+          "Select `sand` and `sandbagBrown`: **Mesh Type** → **Full Rect** → **Apply**.",
+          "An empty `Arena` at `(0, 0, 0)`. Drag `sand` onto it, named `Ground`: **Tiled**, `24 × 16`, **Order in Layer** `-10`.",
+          "Drag `sandbagBrown` onto `Arena`, named `Wall Top`: **Tiled**, and a **Box Collider 2D** with **Auto Tiling**.",
+          "Duplicate it seven times (**Ctrl + D**), and set each one from the table."
+        ],
+        "table": [
+          [
+            "Name",
+            "Position",
+            "Rotation Z",
+            "Size"
+          ],
+          [
+            "Wall Top",
+            "(0, 7.78, 0)",
+            "0",
+            "24 × 0.44"
+          ],
+          [
+            "Wall Bottom",
+            "(0, −7.78, 0)",
+            "0",
+            "24 × 0.44"
+          ],
+          [
+            "Wall Left",
+            "(−11.78, 0, 0)",
+            "90",
+            "16 × 0.44"
+          ],
+          [
+            "Wall Right",
+            "(11.78, 0, 0)",
+            "90",
+            "16 × 0.44"
+          ],
+          [
+            "Wall North",
+            "(0, 3.5, 0)",
+            "0",
+            "5 × 0.44"
+          ],
+          [
+            "Wall South",
+            "(0, −3.5, 0)",
+            "0",
+            "5 × 0.44"
+          ],
+          [
+            "Wall West",
+            "(−6.5, 0, 0)",
+            "90",
+            "4 × 0.44"
+          ],
+          [
+            "Wall East",
+            "(6.5, 0, 0)",
+            "90",
+            "4 × 0.44"
+          ]
+        ],
+        "fix": [
+          "The rotated walls keep the same Size order: length first, then 0.44.",
+          "Select each wall: its green box must hug the sandbags."
+        ]
+      },
+      {
+        "title": "Trees and barrels",
+        "build": [
+          "Make one tree, finished, with a **Circle Collider 2D**. Then duplicate it. The same for the barrels.",
+          "Test: drop `barrelGreen_up` at `(0, 6, 0)` with a Rigidbody 2D and a Circle Collider 2D, press Play, then delete it."
+        ],
+        "table": [
+          [
+            "Sprite",
+            "Positions",
+            "Order",
+            "Radius"
+          ],
+          [
+            "treeLarge",
+            "(−8, 4.5) (8, −4.5) (−3.5, −6) (3.5, 6)",
+            "4",
+            "0.3"
+          ],
+          [
+            "barrelRed_up",
+            "(−9.5, −1) (9.5, 1)",
+            "1",
+            "0.22"
+          ],
+          [
+            "barrelGrey_up",
+            "(−2.5, 1) (2.5, −1)",
+            "1",
+            "0.22"
+          ]
+        ],
+        "check": "The green barrel lands on `Wall North`.",
+        "fix": [
+          "Everything must be a child of `Arena`. The enemies' eyes depend on it later."
+        ]
+      }
+    ]
+  },
+  {
+    "n": 2,
+    "title": "A tank that drives and aims",
+    "result": "Your tank drives, stops at walls, and its barrel follows the mouse",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Vectors",
+        "ideas": [
+          "A vector is a **point** (\"where\") or an **arrow** (\"which way, how far\").",
+          "From me to the target: **target minus me**.",
+          "`.magnitude` is its length. `.normalized` is the same arrow, 1 long.",
+          "`transform.up` is the way a sprite's top points, even after it turns."
+        ],
+        "code": [
+          {
+            "title": "Try it in Start",
+            "file": "s2-a.txt"
+          }
+        ]
+      },
+      {
+        "title": "When Unity calls your code",
+        "ideas": [
+          "`Awake`: set up **myself**. `Start`: use **other** objects.",
+          "`Update`: every frame. Keys and the mouse go here.",
+          "`FixedUpdate`: 50 times a second. Physics goes here.",
+          "`LateUpdate`: after every `Update`. The camera goes here."
+        ],
+        "build": [
+          "Add a `Debug.Log` to each one, and read the order in the Console."
+        ],
+        "fix": [
+          "`start()` with a small s is never called, and Unity gives no error."
+        ]
+      },
+      {
+        "title": "The tank",
+        "ideas": [
+          "The keys give two numbers: `drive` and `turn`, each 1, 0 or −1.",
+          "The script only sets the speed. Physics moves the tank, and stops it at walls.",
+          "**A** gives +1, because turning left is anticlockwise, and anticlockwise is positive."
+        ],
+        "build": [
+          "Drag `tankBlue` into the Hierarchy, named `Player Tank`, at `(0, 0, 0)`, **Order in Layer** `1`.",
+          "**Rigidbody 2D**: **Dynamic**, **Gravity Scale** `0`, **Interpolate** on.",
+          "**Circle Collider 2D**, **Radius** `0.35`.",
+          "Create `PlayerTank` from the chapter, attach it, and drag `Player Tank` into **Body**."
+        ],
+        "check": "W and S drive, A and D turn, and walls stop the tank.",
+        "fix": [
+          "The tank slides down the screen: **Gravity Scale** isn't 0.",
+          "\"The variable body has not been assigned\": the **Body** field is empty.",
+          "`Player Tank` must not be inside `Arena`."
+        ],
+        "code": [
+          {
+            "title": "PlayerTank.cs",
+            "file": "s2-c1.txt"
+          }
+        ]
+      },
+      {
+        "title": "Methods: only what's new",
+        "ideas": [
+          "**Overloads**: one name, different parameters.",
+          "**Default values**: `Heal(int amount = 1)` lets you call `Heal()`.",
+          "**`out`**: a second answer. `if (TryDivide(10, 2, out int answer))`."
+        ]
+      },
+      {
+        "title": "The mouse",
+        "ideas": [
+          "`Pointer.current` is the mouse, or a finger. It can be `null`.",
+          "`isPressed` is true while it's down. `wasPressedThisFrame` is true for one frame.",
+          "The mouse gives **pixels**. `ScreenToWorldPoint` turns them into a point in the scene."
+        ]
+      },
+      {
+        "title": "The turret",
+        "ideas": [
+          "A sprite turns around its **pivot**. The barrel's must be at its bottom end.",
+          "`Vector2.SignedAngle` gives the angle to the mouse. `MoveTowardsAngle` gets there a little at a time.",
+          "`PlayerTank` decides **where** to aim. `Turret` knows **how**. Enemies will reuse it."
+        ],
+        "build": [
+          "Select the five barrel sprites (not the three ending in `_up`): **Pivot** → **Bottom** → **Apply**.",
+          "Drag `barrelBlue` onto `Player Tank`, named `Barrel`, at `(0, 0, 0)`, **Order in Layer** `2`.",
+          "Create `Turret`, attach it, drag in `Barrel`, and set **Turn Speed** to `360`.",
+          "Replace `PlayerTank`, and drag `Player Tank` into its **Turret** field."
+        ],
+        "check": "The barrel follows the mouse, even while the tank turns.",
+        "fix": [
+          "The barrel spins like a propeller: its pivot is still in the middle.",
+          "The barrel stays behind: it isn't a child of the tank."
+        ],
+        "code": [
+          {
+            "title": "Turret.cs",
+            "file": "s2-f1.txt"
+          },
+          {
+            "title": "PlayerTank.cs",
+            "file": "s2-f2.txt"
+          }
+        ]
+      },
+      {
+        "title": "Components and GetComponent",
+        "ideas": [
+          "On the **same** object: `GetComponent`, once, in `Awake`.",
+          "On **another** object you know in advance: drag it in the Inspector.",
+          "`[RequireComponent]` makes Unity add the missing component itself.",
+          "`TryGetComponent(out Health health)`: \"do you have one?\" The shell will ask this."
+        ],
+        "fix": [
+          "Never call `GetComponent` every frame in `Update`."
+        ]
+      },
+      {
+        "title": "Properties and constructors",
+        "ideas": [
+          "`public int Score { get; private set; }`: everyone can read it, only this class can change it.",
+          "A property can work out its value: `IsDead` is `Current <= 0`.",
+          "Constructors are for plain C# classes. A MonoBehaviour uses `Awake` instead."
+        ],
+        "fix": [
+          "The Inspector shows fields, not properties."
+        ]
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "title": "A tank that fires",
+    "result": "Your tank fires shells, and red enemy tanks drive around and can be destroyed",
+    "homework": "",
+    "parts": [
+      {
+        "title": "One tank, several parts: Tracks",
+        "ideas": [
+          "Enemies need the same driving. So driving becomes its own component, `Tracks`.",
+          "`Drive` only remembers what to do. `FixedUpdate` does it, with the physics.",
+          "`DriveTowards` is for the enemies."
+        ],
+        "build": [
+          "Create `Tracks`, and add it to `Player Tank`. **Move Speed** `3`, **Turn Speed** `120`."
+        ],
+        "fix": [
+          "The tank may stop driving for now, because two scripts set its speed. The new `PlayerTank`, two steps from here, fixes it."
+        ],
+        "code": [
+          {
+            "title": "Tracks.cs",
+            "file": "s3-a1.txt"
+          }
+        ]
+      },
+      {
+        "title": "The shell and the muzzle",
+        "ideas": [
+          "The shell is a **trigger**: it doesn't push, it only reports what it touched.",
+          "It sets its speed once, in `Start`. Physics does the rest."
+        ],
+        "build": [
+          "Drag in `bulletBlue`, named `Player Shell`, **Order in Layer** `3`.",
+          "**Rigidbody 2D**: **Dynamic**, **Gravity Scale** `0`. **Circle Collider 2D**: **Is Trigger**, **Radius** `0.08`.",
+          "Create `Shell`, attach it, drag `Player Shell` into `Prefabs`, and delete it from the Hierarchy.",
+          "Right-click `Barrel` → **Create Empty**, named `Muzzle`, at `(0, 0.55, 0)`."
+        ],
+        "code": [
+          {
+            "title": "Shell.cs",
+            "file": "s3-b1.txt"
+          }
+        ]
+      },
+      {
+        "title": "Fire!",
+        "ideas": [
+          "`nextShotTime` remembers when the turret may fire again. This is a **cooldown**.",
+          "`Fire()` returns `true` only if a shell really left.",
+          "Presses are read in `Update`: `FixedUpdate` can miss one."
+        ],
+        "build": [
+          "Update `Turret`: muzzle, shell prefab, reload time, `IsLoaded` and `Fire`.",
+          "Drag in `Muzzle`, and the `Player Shell` **prefab**.",
+          "Replace `PlayerTank`: it finds its parts in `Awake`, and reads the keys and the mouse in two methods."
+        ],
+        "check": "Space or a click fires, never more than two shells a second.",
+        "fix": [
+          "\"The object has been destroyed\": you dragged in the shell from the scene, not the prefab.",
+          "Shells come out of the middle: **Muzzle** is empty or at `(0, 0, 0)`."
+        ],
+        "code": [
+          {
+            "title": "Turret.cs",
+            "file": "s3-c1.txt"
+          },
+          {
+            "title": "PlayerTank.cs",
+            "file": "s3-c2.txt"
+          }
+        ]
+      },
+      {
+        "title": "static, const and readonly",
+        "ideas": [
+          "**static**: one copy, belonging to the class. You already use `Time.deltaTime` and `Debug.Log`.",
+          "**const**: fixed when you write it. **readonly**: set once, when the object is made.",
+          "A readonly list can still grow. You just can't replace it."
+        ]
+      },
+      {
+        "title": "The arena's size, and health",
+        "ideas": [
+          "`ArenaBounds` is static: there's only one arena, so nobody makes an object.",
+          "`Health.Current` has a `private set`. The only way to lose health is `TakeDamage`.",
+          "The shell doesn't know what a tank is. It only asks: \"do you have a `Health`?\""
+        ],
+        "build": [
+          "Create `ArenaBounds`. It isn't attached to anything.",
+          "Create `Health`.",
+          "Update `Shell`: a `damage` field, and the `TryGetComponent` check."
+        ],
+        "code": [
+          {
+            "title": "ArenaBounds.cs",
+            "file": "s3-e1.txt"
+          },
+          {
+            "title": "Health.cs",
+            "file": "s3-e2.txt"
+          },
+          {
+            "title": "Shell.cs",
+            "file": "s3-e3.txt"
+          }
+        ]
+      },
+      {
+        "title": "Coroutines",
+        "ideas": [
+          "A coroutine can pause itself, and carry on later.",
+          "`StartCoroutine` runs it up to its first `yield`, then comes back."
+        ],
+        "check": "3, Start is finished, 2, Go!",
+        "fix": [
+          "`Countdown();` without `StartCoroutine` does nothing, and gives no error.",
+          "`while (true)` without a `yield` freezes Unity. Save first."
+        ],
+        "code": [
+          {
+            "title": "Try it",
+            "file": "s3-f.txt"
+          }
+        ]
+      },
+      {
+        "title": "Enemy tanks",
+        "ideas": [
+          "Same parts, different brain. `Think` chooses a new place every 3 seconds.",
+          "Adding `EnemyTank` adds `Tracks`, `Turret` and `Health` by itself."
+        ],
+        "build": [
+          "Create `EnemyTank`.",
+          "Drag in `tankRed`, named `Light Tank`, at `(-9, 3, 0)`, **Order in Layer** `1`. Physics exactly like the player's.",
+          "`barrelRed` as its `Barrel`, with a `Muzzle`, as before.",
+          "Add `EnemyTank`, and set the numbers from the table.",
+          "Make it a prefab, put two in the scene, and play. Then delete both from the Hierarchy."
+        ],
+        "table": [
+          [
+            "Part",
+            "Light Tank"
+          ],
+          [
+            "Tracks",
+            "Move Speed 2, Turn Speed 90"
+          ],
+          [
+            "Turret",
+            "Turn Speed 120, Reload Time 1.6. Shell Prefab stays empty for now"
+          ],
+          [
+            "Health",
+            "Max Health 2"
+          ],
+          [
+            "EnemyTank",
+            "Think Time 3"
+          ]
+        ],
+        "check": "Two red tanks drive around, and two hits destroy one.",
+        "code": [
+          {
+            "title": "EnemyTank.cs",
+            "file": "s3-g1.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "title": "A first real battle",
+    "result": "Four enemies arrive, see you, and fire. You can win or lose",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Lists",
+        "ideas": [
+          "A `List` grows and shrinks. Arrays say `Length`, lists say `Count`.",
+          "An array for the spawn points (fixed). A list for the living enemies (they come and go)."
+        ],
+        "fix": [
+          "`Destroy` doesn't take an object out of a list. You remove it yourself.",
+          "Removing inside a `foreach` is an error. Loop backwards with `for`."
+        ]
+      },
+      {
+        "title": "Spawn points and the screen",
+        "ideas": [
+          "To anchor: open the anchor presets, hold **Shift + Alt** (**Shift + Option** on a Mac), and click the corner."
+        ],
+        "build": [
+          "An empty `Spawn Points` at `(0, 0, 0)`, with four empty children from the table.",
+          "**GameObject → UI (Canvas) → Text - TextMeshPro**. Click **Import TMP Essentials** the first time.",
+          "**Canvas Scaler**: **Scale With Screen Size**, `1920 × 1080`, **Match** `0.5`.",
+          "`Enemies Text`: top-right, **Pos** `(-40, -25)`, `500 × 70`, size `44`, aligned right.",
+          "`Message Text`: middle, **Pos** `(0, 150)`, `1600 × 200`, size `96`, bold, centred, empty.",
+          "On both: **Extra Settings** → untick **Raycast Target**."
+        ],
+        "table": [
+          [
+            "Name",
+            "Position",
+            "Rotation Z"
+          ],
+          [
+            "Spawn Point 1",
+            "(−10, 6, 0)",
+            "−121"
+          ],
+          [
+            "Spawn Point 2",
+            "(10, 6, 0)",
+            "121"
+          ],
+          [
+            "Spawn Point 3",
+            "(−10, −6, 0)",
+            "−59"
+          ],
+          [
+            "Spawn Point 4",
+            "(10, −6, 0)",
+            "59"
+          ]
+        ]
+      },
+      {
+        "title": "The game counts its enemies",
+        "ideas": [
+          "A prefab can't remember an object in the scene. So the game hands itself over: `enemy.SetGame(this)`.",
+          "When an enemy dies, it tells the game, and the game takes it off the list.",
+          "`spawnIndex % 4` goes round the four points: 0, 1, 2, 3, 0, 1…"
+        ],
+        "build": [
+          "Write `ArenaGame`, then update `EnemyTank`, one straight after the other.",
+          "An empty `Arena Game` with the script. Fill in the prefab, the four points and the two texts."
+        ],
+        "check": "\"Enemies: 4\" counts down, then \"Arena clear!\".",
+        "fix": [
+          "After `ArenaGame`, there's an error until `EnemyTank` is updated too. That's expected."
+        ],
+        "code": [
+          {
+            "title": "ArenaGame.cs",
+            "file": "s4-c1.txt"
+          },
+          {
+            "title": "EnemyTank.cs",
+            "file": "s4-c2.txt"
+          }
+        ]
+      },
+      {
+        "title": "Raycasts, and what's under the mouse",
+        "ideas": [
+          "A ray is an invisible line. It reports the **first** collider it hits.",
+          "In 2D it returns the hit. Nothing there: `hit.collider` is `null`.",
+          "A **layer mask** is the list of layers the ray can hit.",
+          "`Debug.DrawRay` shows it in the Scene view.",
+          "To find what the player clicked: `Physics2D.OverlapPoint(world, mask)`."
+        ],
+        "fix": [
+          "A 2D ray that starts inside a collider hits that one first. This is why we need layers."
+        ],
+        "code": [
+          {
+            "title": "Try it in Update",
+            "file": "s4-d.txt"
+          }
+        ]
+      },
+      {
+        "title": "Layers, and your tank's health",
+        "build": [
+          "Add two layers: `Walls` and `Player`.",
+          "`Arena` → **Walls**, and `Player Tank` → **Player**. Both times: **Yes, change children**.",
+          "**Health** on `Player Tank`, **Max Health** `10`.",
+          "Add the three lines to `PlayerTank`, then replace `ArenaGame`. Drag `Player Tank` into **Player**."
+        ],
+        "code": [
+          {
+            "title": "PlayerTank.cs: above the class, under the other two",
+            "file": "s4-e1.txt"
+          },
+          {
+            "title": "PlayerTank.cs: above Awake",
+            "file": "s4-e2.txt"
+          },
+          {
+            "title": "PlayerTank.cs: in Awake, after the turret",
+            "file": "s4-e3.txt"
+          },
+          {
+            "title": "ArenaGame.cs",
+            "file": "s4-e4.txt"
+          }
+        ]
+      },
+      {
+        "title": "Enemies that see and fire",
+        "ideas": [
+          "Close enough, and no wall in the way? Then stop, aim, and fire.",
+          "`CanSeeTarget` gives two answers: yes or no, and **where**, with `out`.",
+          "It fires only when the barrel is within 5 degrees. That gives the player time to escape."
+        ],
+        "build": [
+          "Duplicate the `Player Shell` prefab: `Enemy Shell`, sprite `bulletRed`, **Speed** `7`.",
+          "Add `IsAimedAt` to `Turret`, and update `EnemyTank`.",
+          "`Light Tank` prefab: **Shell Prefab** → `Enemy Shell`, **Sight Range** `8`, **Sight Mask** → **Walls** and **Player**."
+        ],
+        "check": "Yellow lines in the Scene view. Enemies stop, aim and fire. The tenth hit destroys you.",
+        "fix": [
+          "Enemies never fire: the **Sight Mask** is empty, or the player isn't on its layer.",
+          "Enemies see through walls: `Arena`'s children aren't on the **Walls** layer."
+        ],
+        "code": [
+          {
+            "title": "Turret.cs: add after AimAt",
+            "file": "s4-f1.txt"
+          },
+          {
+            "title": "EnemyTank.cs",
+            "file": "s4-f2.txt"
+          }
+        ]
+      },
+      {
+        "title": "The heavy tank and the health bar",
+        "ideas": [
+          "A new enemy, with no new code: the same parts, other numbers."
+        ],
+        "build": [
+          "Duplicate `Light Tank`: `Heavy Tank`, with `tankBlack` and `barrelBlack`, and the table's numbers.",
+          "An Image, `Health Bar`: top-left, **Pos** `(40, -30)`, `400 × 36`, `#1E1E1E`.",
+          "Inside it, an Image, `Health Fill`: stretched, 4 on every side, **Source Image** `UISprite`, **Filled**, **Horizontal**, from the **Left**, `#61CB8B`.",
+          "`Round Text`: top-centre, **Pos** `(0, -25)`, `600 × 70`, size `44`.",
+          "On all three: untick **Raycast Target**."
+        ],
+        "table": [
+          [
+            "Part",
+            "Heavy Tank"
+          ],
+          [
+            "Health",
+            "Max Health 5"
+          ],
+          [
+            "Tracks",
+            "Move Speed 1.3, Turn Speed 60"
+          ],
+          [
+            "Turret",
+            "Turn Speed 90, Reload Time 2.4"
+          ],
+          [
+            "EnemyTank",
+            "Sight Range 9"
+          ]
+        ],
+        "fix": [
+          "No **Image Type**? Choose a **Source Image** first."
+        ]
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "title": "Rounds and a camera that follows",
+    "result": "Four rounds with a countdown, a working health bar, and a camera that follows and shakes",
+    "homework": "Make a free itch.io account before the next session.",
+    "parts": [
+      {
+        "title": "The rounds",
+        "ideas": [
+          "The rounds are **data**: two arrays, one number for each round.",
+          "One coroutine runs the whole battle. `yield return null` waits one frame, then checks again.",
+          "`(float)Current / maxHealth`: without `(float)`, 7 / 10 is 0.",
+          "Rounding: `RoundToInt(6.5f)` is 6, `FloorToInt(-2.3f)` is −3, `CeilToInt(2.1f)` is 3.",
+          "To test faster, set the arrays to 1 tank per round in the Inspector. Put them back afterwards."
+        ],
+        "build": [
+          "Add `Fraction` to `Health`.",
+          "Update `ArenaGame`: the arrays, `PlayRounds`, `SpawnRound`, the two `ShowMessage` methods and `UpdateScreen`.",
+          "Drag in `Heavy Tank`, `Health Fill` and `Round Text`."
+        ],
+        "check": "Round 1, then 3, 2, 1, Go! Round 3 brings the black tank.",
+        "fix": [
+          "The health bar is empty until you're dead: the `(float)` is missing, or **Fill Origin** is wrong."
+        ],
+        "code": [
+          {
+            "title": "Health.cs: add after IsDead",
+            "file": "s5-a1.txt"
+          },
+          {
+            "title": "ArenaGame.cs",
+            "file": "s5-a2.txt"
+          }
+        ]
+      },
+      {
+        "title": "The follow camera",
+        "ideas": [
+          "It moves in `LateUpdate`, after the tank has moved.",
+          "`Lerp` goes part of the way every frame: fast when far, gentle when close.",
+          "`Mathf.Clamp` keeps it inside the arena.",
+          "The shake is added at the end, so it never disturbs the following."
+        ],
+        "build": [
+          "**Main Camera** → **Size** `5`.",
+          "Create `CameraFollow`, attach it to the camera, and drag in `Player Tank`.",
+          "Add the three lines to `ArenaGame`, then drag **Main Camera** into **Camera Follow**."
+        ],
+        "check": "The camera follows, and the brown border never shows.",
+        "fix": [
+          "The screen is empty: the camera's z must stay −10."
+        ],
+        "code": [
+          {
+            "title": "CameraFollow.cs",
+            "file": "s5-c1.txt"
+          },
+          {
+            "title": "ArenaGame.cs: under the player field",
+            "file": "s5-c2.txt"
+          },
+          {
+            "title": "ArenaGame.cs: in Update, after ShowMessage(\"Destroyed!\")",
+            "file": "s5-c3.txt"
+          },
+          {
+            "title": "ArenaGame.cs: in EnemyDestroyed, after Remove",
+            "file": "s5-c4.txt"
+          }
+        ]
+      },
+      {
+        "title": "Dictionaries",
+        "ideas": [
+          "Look it up by **key**, not by position.",
+          "`dict[key] = value` adds or replaces. Reading a missing key is an error, so ask `ContainsKey` first.",
+          "`foreach` gives pairs: `.Key` and `.Value`."
+        ]
+      },
+      {
+        "title": "Buttons in code",
+        "ideas": [
+          "`playButton.onClick.AddListener(StartGame)`: no brackets after `StartGame`. You hand the method over.",
+          "Add in `OnEnable`, remove in `OnDisable`.",
+          "Each control sends its new value to your method:"
+        ],
+        "table": [
+          [
+            "Control",
+            "Sends"
+          ],
+          [
+            "Button",
+            "nothing"
+          ],
+          [
+            "Slider",
+            "float"
+          ],
+          [
+            "Toggle",
+            "bool"
+          ],
+          [
+            "Input Field",
+            "string"
+          ],
+          [
+            "Dropdown",
+            "int"
+          ]
+        ]
+      },
+      {
+        "title": "The numbers of a match",
+        "ideas": [
+          "`MatchStats` is a **plain C# class**. It's never attached to anything.",
+          "The game makes a `new` one for every match, so every match starts at zero."
+        ],
+        "build": [
+          "Create `MatchStats`."
+        ],
+        "code": [
+          {
+            "title": "MatchStats.cs",
+            "file": "s5-f1.txt"
+          }
+        ]
+      },
+      {
+        "title": "The start and end panels",
+        "build": [
+          "**UI (Canvas) → Panel**, named `Start Panel`: black, **Alpha** about 140. Inside it an Image, `Window`: `600 × 320`, `#2F3B28`, **Scale** `(2, 2, 1)`.",
+          "In the window, make the three objects from the table. `How To Play` gets the two lines below.",
+          "`End Panel`: the same way, but its `Window` is `560 × 360`, with the last two objects of the table.",
+          "Untick both panels for now, so the game still plays."
+        ],
+        "table": [
+          [
+            "Object",
+            "Type",
+            "Position",
+            "Size",
+            "Settings"
+          ],
+          [
+            "Title",
+            "Text",
+            "(0, 105)",
+            "560 × 70",
+            "\"Tank Arena\", size 48"
+          ],
+          [
+            "How To Play",
+            "Text",
+            "(0, 15)",
+            "560 × 100",
+            "size 17"
+          ],
+          [
+            "Play Button",
+            "Button",
+            "(0, −105)",
+            "200 × 50",
+            "#D98E04, \"Play\", size 25"
+          ],
+          [
+            "End Text",
+            "Text",
+            "(0, 30)",
+            "520 × 270",
+            "size 20, centre, top"
+          ],
+          [
+            "Play Again Button",
+            "Button",
+            "(0, −145)",
+            "200 × 40",
+            "#D98E04, \"Play Again\", size 20"
+          ]
+        ],
+        "fix": [
+          "The **GameObject** menu puts new UI on the Canvas. To put it inside the window, right-click `Window` in the Hierarchy."
+        ],
+        "code": [
+          {
+            "title": "The How To Play text",
+            "file": "s5-g.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 6,
+    "title": "The finished game",
+    "result": "The whole game, with sound, explosions and repair kits, playing in a browser",
+    "homework": "Do the Level 3 entry test your trainer gives you, alone and without AI tools: the paper in 40 minutes without notes, and the practical task in 90 minutes. Skip Question 15, the second half of Question 16, and everything about settings in the practical task.",
+    "parts": [
+      {
+        "title": "A match with a start and an end",
+        "ideas": [
+          "The game has states. `IsPlaying` is the one question everybody asks.",
+          "`StartGame` puts everything back. `EndGame(won)` stops everything."
+        ],
+        "build": [
+          "Replace `EnemyTank`. On the `Heavy Tank` prefab, set **Tank Name** to `Heavy Tank`.",
+          "Add `ResetHealth` to `Health`.",
+          "Replace `ArenaGame`."
+        ],
+        "fix": [
+          "Errors until `PlayerTank` is updated, in the next step. That's expected.",
+          "The names must match exactly: \"Light Tank\" and \"Heavy Tank\" are the dictionary's keys."
+        ],
+        "code": [
+          {
+            "title": "EnemyTank.cs",
+            "file": "s6-a1.txt"
+          },
+          {
+            "title": "Health.cs: add at the end of the class",
+            "file": "s6-a2.txt"
+          },
+          {
+            "title": "ArenaGame.cs",
+            "file": "s6-a3.txt"
+          }
+        ]
+      },
+      {
+        "title": "The player joins the match",
+        "ideas": [
+          "The tank ignores the keys until `IsPlaying` is true.",
+          "`ResetTank` puts it back in the middle, with full health."
+        ],
+        "build": [
+          "Replace `PlayerTank`.",
+          "Drag the five new references into `Arena Game`, and `Arena Game` into the player's **Game** field."
+        ],
+        "check": "The start screen waits. Play, lose, read the numbers, press Play Again.",
+        "fix": [
+          "\"Object reference not set\" when you press Play: one of the fields is empty."
+        ],
+        "code": [
+          {
+            "title": "PlayerTank.cs",
+            "file": "s6-b1.txt"
+          }
+        ]
+      },
+      {
+        "title": "Explosion effects",
+        "ideas": [
+          "A **Particle System** throws out small pictures. Each part of it is a module.",
+          "**Stop Action: Destroy** makes the effect delete itself."
+        ],
+        "build": [
+          "Two materials, `Explosion` and `Hit Puff`: shader **Universal Render Pipeline → 2D → Sprite-Unlit-Default**, with the sprites `smokeOrange0` and `smokeGrey1`.",
+          "**GameObject → Effects → Particle System**, named `Explosion`, at **Rotation** `(0, 0, 0)`. Set it from the table: untick **Looping**, and set **Stop Action** to **Destroy**.",
+          "Tick **Color over Lifetime**: **Alpha** from 255 to 0. **Order in Layer** `5`. Make it a prefab.",
+          "Duplicate the prefab: `Hit Puff`, with its own numbers and material."
+        ],
+        "table": [
+          [
+            "Setting",
+            "Explosion",
+            "Hit Puff"
+          ],
+          [
+            "Duration",
+            "0.6",
+            "0.3"
+          ],
+          [
+            "Start Lifetime",
+            "0.4 to 0.8",
+            "0.2 to 0.4"
+          ],
+          [
+            "Start Speed",
+            "0.5 to 2.5",
+            "0.3 to 1.2"
+          ],
+          [
+            "Start Size",
+            "0.5 to 1",
+            "0.25 to 0.45"
+          ],
+          [
+            "Start Rotation",
+            "0 to 360",
+            "0 to 360"
+          ],
+          [
+            "Rate over Time",
+            "0",
+            "0"
+          ],
+          [
+            "Burst Count",
+            "12",
+            "6"
+          ],
+          [
+            "Shape",
+            "Circle, 0.3",
+            "Circle, 0.05"
+          ]
+        ],
+        "fix": [
+          "Nothing shows: the particle system arrives tipped over. Its rotation must be `(0, 0, 0)`."
+        ]
+      },
+      {
+        "title": "Sounds and shells",
+        "build": [
+          "An **Audio Source** on `Player Tank`, both enemy prefabs and `Arena Game`. Untick **Play On Awake** on all four.",
+          "Replace `Health`, `Turret` and `Shell`.",
+          "Drag `Hit Puff` into both shell prefabs.",
+          "Fill in the sounds from the table. Each tank uses its **own** Audio Source."
+        ],
+        "table": [
+          [
+            "Object",
+            "Sounds"
+          ],
+          [
+            "Player Tank",
+            "Turret: Shot. Health: Hit and Repair"
+          ],
+          [
+            "Light and Heavy Tank",
+            "Turret: Shot. Health: Hit. Leave Heal Sound empty"
+          ]
+        ],
+        "fix": [
+          "Error when an enemy fires: its **Audio Source** field is empty on the prefab."
+        ],
+        "code": [
+          {
+            "title": "Health.cs",
+            "file": "s6-d1.txt"
+          },
+          {
+            "title": "Turret.cs",
+            "file": "s6-d2.txt"
+          },
+          {
+            "title": "Shell.cs",
+            "file": "s6-d3.txt"
+          }
+        ]
+      },
+      {
+        "title": "Repair kits, explosions and endings",
+        "ideas": [
+          "`Random.value < 0.35f` is true about one time in three.",
+          "`Explode` does three things in one place: smoke, sound, shake.",
+          "Each kit is a **child** of the game, so `ClearArena` can find it."
+        ],
+        "build": [
+          "Create `RepairKit`. Drag in `barrelGreen_up`: a **Kinematic** Rigidbody 2D, a trigger, and the script. Make it a prefab.",
+          "Update `ArenaGame` one last time.",
+          "Fill in the two prefabs, the Audio Source and three sounds."
+        ],
+        "check": "Explosions, sounds, and sometimes a green kit that mends two points.",
+        "code": [
+          {
+            "title": "RepairKit.cs",
+            "file": "s6-e1.txt"
+          },
+          {
+            "title": "ArenaGame.cs",
+            "file": "s6-e2.txt"
+          }
+        ]
+      },
+      {
+        "title": "Build it",
+        "ideas": [
+          "`null` is an arrow to nothing. Checking it is fine. **Using** it is the error.",
+          "Read an error from the top: the first line is where it happened, the next is who called it.",
+          "**Unassigned**: an empty field. **Missing**: the object was destroyed."
+        ],
+        "build": [
+          "**File → Build Profiles → Web → Switch Platform**.",
+          "In the **Scene List**, keep only `Scenes/TankArena` ticked.",
+          "**Player Settings → Publishing Settings → Compression Format** → **Disabled**.",
+          "**Build**, into a folder called `Builds/Web`."
+        ]
+      },
+      {
+        "title": "Publish it",
+        "build": [
+          "Zip the **contents** of `Builds/Web`, so `index.html` is at the top.",
+          "itch.io → **Upload new project** → **HTML** → upload the zip → **This file will be played in the browser**. Size `960 × 600`."
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,86 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// The player's tank. W and S drive, A and D turn, the barrel follows the mouse,
+// and Space or a click fires.
+[RequireComponent(typeof(Tracks))]
+[RequireComponent(typeof(Turret))]
+public class PlayerTank : MonoBehaviour
+{
+    Tracks tracks;
+    Turret turret;
+    Camera cam;
+
+    void Awake()
+    {
+        tracks = GetComponent<Tracks>();
+        turret = GetComponent<Turret>();
+        cam = Camera.main;
+    }
+
+    void Update()
+    {
+        tracks.Stop();
+        ReadKeyboard();
+        ReadPointer();
+    }
+
+    // Tank controls: forwards and backwards along the way it faces, and turning
+    // on the spot. A phone may have no keyboard at all, so check for null first.
+    void ReadKeyboard()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+        {
+            return;
+        }
+
+        float drive = 0f;
+        float turn = 0f;
+        if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed)
+        {
+            drive += 1f;
+        }
+        if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed)
+        {
+            drive -= 1f;
+        }
+        if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
+        {
+            turn += 1f;
+        }
+        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
+        {
+            turn -= 1f;
+        }
+        tracks.Drive(drive, turn);
+
+        if (keyboard.spaceKey.wasPressedThisFrame)
+        {
+            Fire();
+        }
+    }
+
+    // The mouse: the barrel aims at it, and a click fires.
+    void ReadPointer()
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer == null)
+        {
+            return;
+        }
+
+        Vector2 world = cam.ScreenToWorldPoint(pointer.position.ReadValue());
+        turret.AimAt(world);
+
+        if (pointer.press.wasPressedThisFrame)
+        {
+            Fire();
+        }
+    }
+
+    void Fire()
+    {
+        turret.Fire();
+    }
+}

@@ -1,0 +1,2 @@
+Keys: W and S drive, A and D turn, Space fires
+Mouse: the barrel aims where you point, a click fires

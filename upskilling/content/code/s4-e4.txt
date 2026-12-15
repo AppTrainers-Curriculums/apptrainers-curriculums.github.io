@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+// Runs the battle. For now, it sends a few enemy tanks into the arena, counts
+// them, and says when they've all been destroyed, or when your tank has been.
+public class ArenaGame : MonoBehaviour
+{
+    [SerializeField] PlayerTank player;
+    [SerializeField] GameObject lightTankPrefab;
+    [SerializeField] Transform[] spawnPoints;
+    [SerializeField] int enemyCount = 4;
+    [SerializeField] TMP_Text enemiesText;
+    [SerializeField] TMP_Text messageText;
+
+    readonly List<EnemyTank> enemies = new List<EnemyTank>();
+
+    public PlayerTank Player
+    {
+        get { return player; }
+    }
+
+    void Start()
+    {
+        messageText.text = "";
+        for (int i = 0; i < enemyCount; i++)
+        {
+            Spawn(lightTankPrefab, i);
+        }
+    }
+
+    void Update()
+    {
+        if (player.gameObject.activeSelf && player.Health.IsDead)
+        {
+            player.gameObject.SetActive(false);
+            messageText.text = "Destroyed!";
+        }
+        enemiesText.text = "Enemies: " + enemies.Count;
+    }
+
+    void Spawn(GameObject prefab, int spawnIndex)
+    {
+        // % goes round the spawn points: with 4 points, tank 5 uses point 0 again.
+        Transform point = spawnPoints[spawnIndex % spawnPoints.Length];
+        GameObject tank = Instantiate(prefab, point.position, point.rotation);
+        EnemyTank enemy = tank.GetComponent<EnemyTank>();
+        enemy.SetGame(this);
+        enemies.Add(enemy);
+    }
+
+    public void EnemyDestroyed(EnemyTank enemy)
+    {
+        enemies.Remove(enemy);
+        if (enemies.Count == 0)
+        {
+            messageText.text = "Arena clear!";
+        }
+    }
+}

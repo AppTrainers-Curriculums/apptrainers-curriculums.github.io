@@ -1,0 +1,63 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// The player's tank, driven like a real tank: W and S drive forwards and
+// backwards along the way it faces, and A and D turn it on the spot. Its barrel
+// follows the mouse.
+public class PlayerTank : MonoBehaviour
+{
+    [SerializeField] Rigidbody2D body;
+    [SerializeField] Turret turret;
+    [SerializeField] float moveSpeed = 3f;        // units per second
+    [SerializeField] float turnSpeed = 120f;      // degrees per second
+
+    Camera cam;
+
+    void Awake()
+    {
+        cam = Camera.main;
+    }
+
+    // Every frame: the barrel turns towards the mouse.
+    void Update()
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer != null)
+        {
+            Vector2 world = cam.ScreenToWorldPoint(pointer.position.ReadValue());
+            turret.AimAt(world);
+        }
+    }
+
+    // Every physics step: the tracks.
+    void FixedUpdate()
+    {
+        // Tank controls. A phone may have no keyboard at all, so check for null first.
+        float drive = 0f;
+        float turn = 0f;
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard != null)
+        {
+            if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed)
+            {
+                drive += 1f;
+            }
+            if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed)
+            {
+                drive -= 1f;
+            }
+            if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
+            {
+                turn += 1f;
+            }
+            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
+            {
+                turn -= 1f;
+            }
+        }
+
+        // Physics moves the tank: set how fast it goes, and how fast it turns.
+        body.linearVelocity = (Vector2)transform.up * (drive * moveSpeed);
+        body.angularVelocity = turn * turnSpeed;
+    }
+}

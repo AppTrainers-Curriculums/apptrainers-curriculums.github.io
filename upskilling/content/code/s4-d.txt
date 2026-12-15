@@ -1,0 +1,6 @@
+Vector2 world = Camera.main.ScreenToWorldPoint(Pointer.current.position.ReadValue());
+Collider2D found = Physics2D.OverlapPoint(world);
+if (found != null)
+{
+    Debug.Log("Pointing at " + found.name);
+}

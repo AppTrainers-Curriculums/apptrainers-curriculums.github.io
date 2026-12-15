@@ -1,0 +1,62 @@
+using System.Collections;
+using UnityEngine;
+
+// An enemy tank. It drives around the arena to random places, and tells the game
+// when it's destroyed.
+[RequireComponent(typeof(Tracks))]
+[RequireComponent(typeof(Turret))]
+[RequireComponent(typeof(Health))]
+public class EnemyTank : MonoBehaviour
+{
+    [SerializeField] float thinkTime = 3f;        // seconds between two new places to go
+
+    Tracks tracks;
+    Turret turret;
+    ArenaGame game;
+    Vector2 destination;
+
+    public Health Health { get; private set; }
+
+    void Awake()
+    {
+        tracks = GetComponent<Tracks>();
+        turret = GetComponent<Turret>();
+        Health = GetComponent<Health>();
+        destination = transform.position;
+    }
+
+    void Start()
+    {
+        StartCoroutine(Think());
+    }
+
+    // The game hands every new enemy a reference to itself.
+    public void SetGame(ArenaGame arenaGame)
+    {
+        game = arenaGame;
+    }
+
+    // Every few seconds, choose somewhere new to go.
+    IEnumerator Think()
+    {
+        while (true)
+        {
+            destination = ArenaBounds.RandomPoint();
+            yield return new WaitForSeconds(thinkTime);
+        }
+    }
+
+    void Update()
+    {
+        if (Health.IsDead)
+        {
+            game.EnemyDestroyed(this);
+            Destroy(gameObject);
+            return;
+        }
+
+        // Drive on, with the barrel pointing straight ahead.
+        tracks.DriveTowards(destination);
+        turret.AimAt((Vector2)transform.position + (Vector2)transform.up);
+    }
+}

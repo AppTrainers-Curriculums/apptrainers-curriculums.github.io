@@ -88,6 +88,12 @@ jobs:
           COURSE_PW_PYTHON: ${{ secrets.COURSE_PW_PYTHON }}
       - name: Put the arcade site under /arcade/
         run: cp -R arcade/dist dist/arcade
+      # The upskilling pages: a small static site in upskilling/, served at /upskilling/,
+      # unlisted and without a password. See upskilling/README.md.
+      - name: Build the upskilling site
+        run: node upskilling/build.mjs
+      - name: Put the upskilling site under /upskilling/
+        run: cp -R upskilling/dist dist/upskilling
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
