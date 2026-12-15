@@ -6,7 +6,11 @@
     "homework": "Save your scene. Missing some trees or walls? Finish them before next time.",
     "parts": [
       {
-        "title": "Make the project",
+        "title": "How this game works, and the project",
+        "ideas": [
+          "Every game repeats a **loop**. This one: **see an enemy → aim and fire → survive the round → face a harder one**.",
+          "Everything you build belongs to one part of it."
+        ],
         "build": [
           "**Unity Hub → New project → Universal 2D**, named `Tank Arena`."
         ]
@@ -1124,6 +1128,35 @@
         "build": [
           "Zip the **contents** of `Builds/Web`, so `index.html` is at the top.",
           "itch.io → **Upload new project** → **HTML** → upload the zip → **This file will be played in the browser**. Size `960 × 600`."
+        ]
+      },
+      {
+        "title": "Make it your own",
+        "ideas": [
+          "Pick one thing to add. First answer: **which part of the loop does it change?**",
+          "Then plan it: which script changes, and which numbers?"
+        ],
+        "table": [
+          [
+            "Challenge",
+            "What it changes in the loop"
+          ],
+          [
+            "A fast, weak enemy",
+            "Who you see"
+          ],
+          [
+            "A shell that does 2 damage, but reloads slowly",
+            "How you fire"
+          ],
+          [
+            "A fifth round, with a boss tank",
+            "What comes next"
+          ],
+          [
+            "A shield that blocks one hit",
+            "How you survive"
+          ]
         ]
       }
     ]
