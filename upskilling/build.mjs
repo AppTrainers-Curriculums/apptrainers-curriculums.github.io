@@ -19,7 +19,7 @@ const read = (f) => fs.readFileSync(path.join(HERE, 'content', f), 'utf8');
 // The program's games, in teaching order. One with a `sessions` file gets its pages.
 const GAMES = [
   { name: 'Tank Arena', slug: 'tank-arena', sessions: 'tank-arena.json', what: 'A 2D tank battle, seen from above: four rounds of enemies that see you and fire back.' },
-  { name: 'Gate Guard', what: 'A 3D tower defence: skeletons march on your gate, and you build the towers.' },
+  { name: 'Gate Guard', slug: 'gate-guard', sessions: 'gate-guard.json', what: 'A 3D tower defence: skeletons march on your gate, and you build the towers.' },
   { name: 'Juice Tycoon', slug: 'juice-tycoon', sessions: 'juice-tycoon.json', what: 'A juice bar on the beach, for phones: make, sell, earn, and build the next bar.' },
   { name: 'Arena Online', what: 'The arena of a multiplayer game, built now and taken online at the end.' },
   { name: 'Card Table', what: 'A mobile card game, with tests, an editor tool and an Android build.' },
@@ -39,7 +39,7 @@ const page = (title, up, body) => `<!doctype html>
 </body></html>`;
 
 const list = (title, items, tag = 'ul') => (items?.length ? `<h3>${title}</h3><${tag}>${items.map((x) => `<li>${md(x)}</li>`).join('')}</${tag}>` : '');
-const table = (t) => (t ? `<div class="scroll"><table><tr>${t[0].map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${t.slice(1).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : '');
+const table = (t) => (t ? `<div class="scroll"><table><tr>${t[0].map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${t.slice(1).map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : '');
 const code = (c) => {
   const text = read(`code/${c.file}`).trimEnd();
   const box = `<div class="code"><div><b>${esc(c.title)}</b><button data-copy>Copy</button></div><pre>${colour(text)}</pre></div>`;
@@ -60,7 +60,7 @@ for (const g of GAMES.filter((x) => x.sessions)) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), page(`${s.title}: ${g.name}, session ${s.n}`, '../../', `<header><div class="in">
 <p class="crumb"><a href="../../">Upskilling</a> / ${esc(g.name)}</p><h1>${esc(s.title)}</h1><p class="goal">Session ${s.n}. By the end: ${esc(s.result[0].toLowerCase() + s.result.slice(1))}.</p>${nav(s.n)}</div></header>
-<main class="in">${s.parts.map((p) => `<section><h2>${esc(p.title)}</h2>${list('Remember', p.ideas)}${list('Build', p.build, 'ol')}${table(p.table)}${(p.code || []).map(code).join('')}${p.check ? `<p class="check"><b>Check:</b> ${md(p.check)}</p>` : ''}${list('If something goes wrong', p.fix)}</section>`).join('')}
+<main class="in">${s.parts.map((p) => `<section><h2>${esc(p.title)}</h2>${list('Remember', p.ideas)}${list('Build', p.build, 'ol')}${p.pre ? `<pre class="map">${esc(p.pre)}</pre>` : ''}${table(p.table)}${(p.tables || []).map(table).join('')}${(p.code || []).map(code).join('')}${p.check ? `<p class="check"><b>Check:</b> ${md(p.check)}</p>` : ''}${list('If something goes wrong', p.fix)}</section>`).join('')}
 ${s.homework ? `<section class="home"><h2>Before next time</h2><p>${md(s.homework)}</p></section>` : ''}
 ${next ? `<p><a class="next" href="../${next.n}/">Session ${next.n}: ${esc(next.title)}</a></p>` : ''}</main>`));
   }

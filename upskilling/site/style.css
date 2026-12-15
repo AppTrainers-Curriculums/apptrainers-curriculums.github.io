@@ -25,3 +25,4 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 .soon h2,.soon p{color:var(--soft)}:focus-visible{outline:3px solid #ec4a5a;outline-offset:2px}
 @media(max-width:760px){.front .in{grid-template-columns:1fr;gap:20px}}
 .code details{margin:0}.code summary{background:none;border-radius:0;font-size:15px}
+.map{background:var(--field);border-radius:8px;padding:16px;overflow-x:auto;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:16px 0 0}

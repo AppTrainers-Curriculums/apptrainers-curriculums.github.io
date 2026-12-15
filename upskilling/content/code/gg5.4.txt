@@ -1,0 +1,32 @@
+using System.Collections;
+using UnityEngine;
+
+// Sends skeletons up the road from the ruins. For now it sends one every few
+// seconds, for ever, taking the kinds in turn. Session 7 turns it into ten
+// waves.
+public class WaveSpawner : MonoBehaviour
+{
+    [SerializeField] GateGame game;
+    [SerializeField] WaypointPath path;
+    [SerializeField] Transform skeletonGroup;     // every skeleton goes here
+    [SerializeField] Enemy[] kinds;               // sent in turn
+    [SerializeField] float gap = 3f;              // seconds between one skeleton and the next
+
+    void Start()
+    {
+        StartCoroutine(SendSkeletons());
+    }
+
+    // A coroutine: a skeleton, a wait, the next, for ever.
+    IEnumerator SendSkeletons()
+    {
+        int next = 0;
+        while (true)
+        {
+            Enemy enemy = Instantiate(kinds[next], path.GetPoint(0), Quaternion.identity, skeletonGroup);
+            enemy.Begin(game, path);
+            next = (next + 1) % kinds.Length;
+            yield return new WaitForSeconds(gap);
+        }
+    }
+}

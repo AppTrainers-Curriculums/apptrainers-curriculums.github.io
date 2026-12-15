@@ -1,0 +1,39 @@
+using UnityEngine;
+
+// The game itself: the one object every piece of the battlefield can ask for
+// what it needs. Now it knows the bank as well as the gate, and it fills the
+// bank as the game starts.
+public class GateGame : MonoBehaviour
+{
+    [SerializeField] Bank bank;
+    [SerializeField] Gate gate;
+
+    // Session 8 gives the game its states: start, playing, paused, won and
+    // lost. Until then, it's always being played.
+    public bool IsPlaying
+    {
+        get { return true; }
+    }
+
+    public Bank Bank
+    {
+        get { return bank; }
+    }
+
+    public Gate Gate
+    {
+        get { return gate; }
+    }
+
+    void Awake()
+    {
+        bank.ResetBank();
+    }
+
+    // The gate calls this when its last life goes. Session 8 makes it the
+    // Lost state, with its own panel.
+    public void Lose()
+    {
+        Debug.Log("The gate has fallen");
+    }
+}

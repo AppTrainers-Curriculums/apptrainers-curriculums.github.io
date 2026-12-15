@@ -1,0 +1,35 @@
+using UnityEngine;
+
+// The castle gate. Every skeleton that reaches it costs lives, and the doors
+// shudder (the Hit trigger). When the last life goes, the game is lost.
+public class Gate : MonoBehaviour
+{
+    static readonly int HitHash = Animator.StringToHash("Hit");
+
+    [SerializeField] GateGame game;
+    [SerializeField] Bank bank;
+
+    Animator animator;
+
+    void Awake()
+    {
+        animator = GetComponent<Animator>();
+    }
+
+    public void TakeHit(int lives)
+    {
+        if (bank.Lives <= 0)
+        {
+            return;
+        }
+        bank.LoseLives(lives);
+        if (bank.Lives > 0)
+        {
+            animator.SetTrigger(HitHash);
+        }
+        else
+        {
+            game.Lose();
+        }
+    }
+}

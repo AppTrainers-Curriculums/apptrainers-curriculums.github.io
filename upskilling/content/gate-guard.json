@@ -1,0 +1,2488 @@
+[
+  {
+    "n": 1,
+    "title": "The battlefield",
+    "result": "A hex battlefield with a road from the ruins to the castle gate",
+    "homework": "Finish the trees and hills, from the map. Try to make no two clumps of trees look the same.",
+    "parts": [
+      {
+        "title": "How a tower defence works",
+        "ideas": [
+          "Every wave repeats one loop: **earn gold → build towers → survive the wave → face a stronger one**.",
+          "The player never fights. They **decide**: which tower, where, and when to upgrade.",
+          "Today you build the board this game is played on."
+        ],
+        "build": [
+          "Play the finished game. Lose once, on purpose.",
+          "Draw its loop. What happens if gold comes too fast? What if it comes too slowly?"
+        ]
+      },
+      {
+        "title": "Names that everyone can read",
+        "ideas": [
+          "Classes, methods and properties: `PascalCase`. Fields and variables: `camelCase`.",
+          "A name says what the thing **is** or **does**: `TakeDamage`, not `DoIt`.",
+          "Unity calls `Start`, `Update` and the others by their exact names."
+        ]
+      },
+      {
+        "title": "The project and the models",
+        "ideas": [
+          "A model brings in things we don't want: cameras, lights and an Animator for every tile."
+        ],
+        "build": [
+          "A new **Universal 3D** project. Install **2D Tilemap Extras** from the Package Manager, under **Unity Registry**.",
+          "**File → New Scene → Basic (URP)**, saved as `Assets/Scenes/GateGuard`.",
+          "Folders `Scripts`, `Animation`, `Prefabs` and `Materials`. Copy in `Art` and `Audio`.",
+          "Select every model in `Art/Models`, then every one in `Art/Weapons`. **Animation** tab: untick **Import Animation**. **Rig**: **None**. **Model**: untick cameras and lights. **Apply** on each tab."
+        ]
+      },
+      {
+        "title": "The hex grid",
+        "ideas": [
+          "The Tilemap tools can paint 3D models too, with the **GameObject Brush**."
+        ],
+        "build": [
+          "**GameObject → 2D Object → Tilemap → Hexagonal Point Top**, twice: the second time with `Grid` selected.",
+          "Rename them: `Battlefield`, with `Ground` and `Decor` inside.",
+          "Set the Grid on `Battlefield` from the table.",
+          "**Window → 2D → Tile Palette**. Choose **GameObject Brush**, **Anchor** `(0, 0, 0)`, and put the model in **Cells → Element 0**."
+        ],
+        "fix": [
+          "Make both Tilemaps before you change the Grid, or its size goes back.",
+          "Tiles sit between the cells: the brush's **Anchor** isn't `(0, 0, 0)`."
+        ],
+        "tables": [
+          [
+            [
+              "Grid setting",
+              "Value"
+            ],
+            [
+              "**Cell Layout**",
+              "**Hexagon**"
+            ],
+            [
+              "**Cell Size**",
+              "`(2, 2.309, 1)`"
+            ],
+            [
+              "**Cell Swizzle**",
+              "**XZY**"
+            ],
+            [
+              "**Position**",
+              "`(-12, 0, -6.928)`"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "Paint the map",
+        "ideas": [
+          "Columns go from 0 to 12, and row 0 is at the bottom. The **Select** tool shows a cell's column and row."
+        ],
+        "build": [
+          "**Active Target**: `Ground`. Paint the road: `hex_road_M` at the start, `hex_road_A` for straights, `hex_road_B` for bends.",
+          "Turn the road tiles in the tables.",
+          "Fill the rest with `hex_grass`, using **Box Fill**, and add row 9, columns 7 to 12, behind the castle.",
+          "**Active Target**: `Decor`. Paint the trees, hills and mountains. Leave every `b` empty: towers go there."
+        ],
+        "check": "From above, the road runs without a gap from the ruins to the gate.",
+        "tables": [
+          [
+            [
+              "Mark",
+              "Is"
+            ],
+            [
+              "`S` `=` `G`",
+              "the road: its start, the road, the gate"
+            ],
+            [
+              "`b`",
+              "a place for a tower"
+            ],
+            [
+              "`T` `M` `H` `h`",
+              "trees, mountains, hills, a small hill"
+            ],
+            [
+              "`X`",
+              "the ruins: `building_destroyed`, turned by 60"
+            ],
+            [
+              "`C` `.`",
+              "grass"
+            ]
+          ],
+          [
+            [
+              "Tile",
+              "Column, row",
+              "Rotation Y"
+            ],
+            [
+              "a bend",
+              "9, 1",
+              "`180`"
+            ],
+            [
+              "a bend",
+              "10, 2",
+              "`120`"
+            ],
+            [
+              "`hex_road_A`",
+              "9, 3",
+              "`60`"
+            ],
+            [
+              "`hex_road_B`",
+              "9, 4",
+              "`60`"
+            ],
+            [
+              "`hex_road_B`",
+              "2, 4",
+              "`-120`"
+            ],
+            [
+              "`hex_road_A`",
+              "1, 5",
+              "`60`"
+            ],
+            [
+              "`hex_road_B`",
+              "1, 6",
+              "`-60`"
+            ],
+            [
+              "`hex_road_B`",
+              "9, 7",
+              "`180`"
+            ],
+            [
+              "`hex_road_A`",
+              "10, 8",
+              "`-60`"
+            ]
+          ]
+        ],
+        "pre": "              0         5        10\n              |         |         |\n   row 8      T T M M T T . T T . G C C\n   row 7       T = = = = = = = = = . C C\n   row 6      T = . b . . b . . b . . T\n   row 5       T = . . b . . b . . . . T\n   row 4      T . = = = = = = = = . . T\n   row 3       T . . b . . b . . = b . T\n   row 2      T . b . . b . . b . = . T\n   row 1       X S = = = = = = = = . T T\n   row 0      H h T . b . . b . . T T T\n"
+      },
+      {
+        "title": "The castle, the camera and the sun",
+        "build": [
+          "An empty `Castle` at `(0, 0, 0)`. Drag in the models from the table.",
+          "`wall_straight_gate` on its own, named `Gate`: **Position** `(8, 0, 6.928)`, **Rotation** `(0, -150, 0)`.",
+          "**Main Camera**: **Position** `(0.2, 22.5, -17.6)`, **Rotation** `(50.9, 0, 0)`, **Field of View** `33`, background `#1D2128`.",
+          "**Directional Light**: **Rotation** `(55, 40, 0)`. Game view: **Full HD**."
+        ],
+        "tables": [
+          [
+            [
+              "Model",
+              "Position",
+              "Rotation",
+              "Scale"
+            ],
+            [
+              "`building_castle_blue`",
+              "(9, 0, 8.66)",
+              "(0, -150, 0)",
+              "1.1"
+            ],
+            [
+              "`building_tower_A_blue`",
+              "(5, 0, 8.66)",
+              "(0, -150, 0)",
+              "1"
+            ],
+            [
+              "`building_tower_B_blue`",
+              "(12, 0, 6.928)",
+              "(0, -150, 0)",
+              "1"
+            ],
+            [
+              "`flag_blue`",
+              "(11, 0, 5.196)",
+              "(0, -150, 0)",
+              "3"
+            ],
+            [
+              "`wall_straight`",
+              "(6.268, 0, 7.928)",
+              "(0, -150, 0)",
+              "1"
+            ],
+            [
+              "`wall_straight`",
+              "(9.732, 0, 5.928)",
+              "(0, -150, 0)",
+              "1"
+            ],
+            [
+              "`trees_A_medium`",
+              "(3, 0, 8.66)",
+              "(0, 60, 0)",
+              "1"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The road as a list of points",
+        "ideas": [
+          "The skeletons don't see the road. They follow a list of points.",
+          "**Gizmos** draw in the Scene view only, to help you."
+        ],
+        "build": [
+          "Create `WaypointPath`, on an empty `Road` at `(0, 0, 0)`.",
+          "Make 31 empty children, `Waypoint 0` to `Waypoint 30`, from the table. **Ctrl + D** names the next one for you.",
+          "Lock the Inspector, select all 31, and drag them into **Waypoints**."
+        ],
+        "check": "A red line follows the middle of the road, to the gate.",
+        "fix": [
+          "The line jumps: the waypoints are in the wrong order."
+        ],
+        "tables": [
+          [
+            [
+              "Waypoint",
+              "Position",
+              "",
+              "Waypoint",
+              "Position",
+              "",
+              "Waypoint",
+              "Position"
+            ],
+            [
+              "0",
+              "(-9, 0, -5.196)",
+              "",
+              "11",
+              "(6, 0, 0)",
+              "",
+              "22",
+              "(-7, 0, 5.196)"
+            ],
+            [
+              "1",
+              "(-7, 0, -5.196)",
+              "",
+              "12",
+              "(4, 0, 0)",
+              "",
+              "23",
+              "(-5, 0, 5.196)"
+            ],
+            [
+              "2",
+              "(-5, 0, -5.196)",
+              "",
+              "13",
+              "(2, 0, 0)",
+              "",
+              "24",
+              "(-3, 0, 5.196)"
+            ],
+            [
+              "3",
+              "(-3, 0, -5.196)",
+              "",
+              "14",
+              "(0, 0, 0)",
+              "",
+              "25",
+              "(-1, 0, 5.196)"
+            ],
+            [
+              "4",
+              "(-1, 0, -5.196)",
+              "",
+              "15",
+              "(-2, 0, 0)",
+              "",
+              "26",
+              "(1, 0, 5.196)"
+            ],
+            [
+              "5",
+              "(1, 0, -5.196)",
+              "",
+              "16",
+              "(-4, 0, 0)",
+              "",
+              "27",
+              "(3, 0, 5.196)"
+            ],
+            [
+              "6",
+              "(3, 0, -5.196)",
+              "",
+              "17",
+              "(-6, 0, 0)",
+              "",
+              "28",
+              "(5, 0, 5.196)"
+            ],
+            [
+              "7",
+              "(5, 0, -5.196)",
+              "",
+              "18",
+              "(-8, 0, 0)",
+              "",
+              "29",
+              "(7, 0, 5.196)"
+            ],
+            [
+              "8",
+              "(7, 0, -5.196)",
+              "",
+              "19",
+              "(-9, 0, 1.732)",
+              "",
+              "30",
+              "(7.6, 0, 6.235)"
+            ],
+            [
+              "9",
+              "(8, 0, -3.464)",
+              "",
+              "20",
+              "(-10, 0, 3.464)",
+              "",
+              "",
+              ""
+            ],
+            [
+              "10",
+              "(7, 0, -1.732)",
+              "",
+              "21",
+              "(-9, 0, 5.196)",
+              "",
+              "",
+              ""
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "WaypointPath.cs",
+            "file": "gg2.1.txt"
+          }
+        ]
+      },
+      {
+        "title": "The Animation window",
+        "ideas": [
+          "A **clip** is a list of keys: at this time, this value.",
+          "Unity fills in everything between two keys.",
+          "A clip can animate any property: a position, a colour, or a door's rotation."
+        ],
+        "build": [
+          "Open **Window → Animation → Animation**. Make a cube turn once in a second, then delete it."
+        ]
+      }
+    ]
+  },
+  {
+    "n": 2,
+    "title": "A skeleton that lives",
+    "result": "A skeleton that rises from the ground, walks the road, and attacks the gate",
+    "homework": "",
+    "parts": [
+      {
+        "title": "One body, many animations",
+        "ideas": [
+          "A **Humanoid Avatar** tells Unity where the arms and legs are.",
+          "So a clip made for one character plays on every other one."
+        ],
+        "build": [
+          "The six models in `Art/Characters`. **Rig**: **Humanoid**, **Create From This Model**. Untick animation, cameras and lights. **Apply**.",
+          "The six files in `Art/Animations`: **Rig**: **Humanoid**, the same way."
+        ],
+        "fix": [
+          "56 red lines about two spawn clips are expected, because this game doesn't use those clips. Press **Clear**."
+        ]
+      },
+      {
+        "title": "Set up the clips",
+        "ideas": [
+          "Our code moves the skeleton, so the clip must not move it too. **Bake Into Pose** stops it."
+        ],
+        "build": [
+          "Select the file, open its **Animation** tab, and click the clip.",
+          "On each clip: all three **Root Transform** rows → **Bake Into Pose**, **Based Upon** **Original**. Then **Apply**."
+        ],
+        "tables": [
+          [
+            [
+              "File",
+              "Clip",
+              "Loop Time"
+            ],
+            [
+              "`Rig_Medium_Special`",
+              "`Skeletons_Walking`",
+              "on"
+            ],
+            [
+              "`Rig_Medium_Special`",
+              "`Skeletons_Spawn_Ground`",
+              "off"
+            ],
+            [
+              "`Rig_Medium_Special`",
+              "`Skeletons_Death`",
+              "off"
+            ],
+            [
+              "`Rig_Medium_CombatMelee`",
+              "`Melee_1H_Attack_Chop`",
+              "off"
+            ],
+            [
+              "`Rig_Medium_Simulation`",
+              "`Cheering`",
+              "on"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The Minion walks",
+        "ideas": [
+          "`MoveTowards` moves a step and never goes too far. `RotateTowards` turns the same way."
+        ],
+        "build": [
+          "Drag in `Skeleton_Minion`: **Scale** `0.42`. On its Animator, untick **Apply Root Motion**.",
+          "Find `handslot.r` in the Hierarchy, and drag `Skeleton_Blade` onto it.",
+          "An Animator Controller, `Walk Test`, with `Skeletons_Walking` inside. Put it on the Minion.",
+          "Create `Enemy`, add it, and drag `Road` into **Path**."
+        ],
+        "check": "The Minion walks the whole road, and stops at the gate.",
+        "code": [
+          {
+            "title": "Enemy.cs",
+            "file": "gg3.1.txt"
+          }
+        ]
+      },
+      {
+        "title": "The Animator Controller",
+        "ideas": [
+          "It's a map of states. Each state plays one clip.",
+          "**Parameters** are how code talks to it: a Float, an Int, a Bool or a Trigger.",
+          "A **Trigger** is a push: it happens once. A **Bool** stays on until you switch it off."
+        ],
+        "build": [
+          "A controller, `Skeleton`. Drag in the five clips, and rename the states.",
+          "`Rise` is the default state: right-click → **Set as Layer Default State**. Set its **Speed** to `2`.",
+          "On `Walk`, beside **Multiplier**, tick **Parameter** and choose `WalkSpeed`.",
+          "Make the arrows from the last table, each with **Transition Duration** `0.1`. On the two from **Any State**, untick **Can Transition To Self**."
+        ],
+        "tables": [
+          [
+            [
+              "State",
+              "Clip (from)"
+            ],
+            [
+              "**Rise** (the default)",
+              "`Skeletons_Spawn_Ground` (Special): 3.6 s"
+            ],
+            [
+              "**Walk**",
+              "`Skeletons_Walking` (Special): 1.6 s, looping"
+            ],
+            [
+              "**Attack**",
+              "`Melee_1H_Attack_Chop` (CombatMelee): 1.1 s"
+            ],
+            [
+              "**Die**",
+              "`Skeletons_Death` (Special): 2 s"
+            ],
+            [
+              "**Cheer**",
+              "`Cheering` (Simulation): 1.7 s, looping"
+            ]
+          ],
+          [
+            [
+              "Parameter",
+              "Type"
+            ],
+            [
+              "`WalkSpeed`",
+              "Float, default `1`"
+            ],
+            [
+              "`Attack`, `Die`, `Cheer`",
+              "Trigger"
+            ]
+          ],
+          [
+            [
+              "From",
+              "To",
+              "Has Exit Time",
+              "Conditions"
+            ],
+            [
+              "Rise",
+              "Walk",
+              "on, **Exit Time** `1`",
+              "none"
+            ],
+            [
+              "Walk",
+              "Attack",
+              "off",
+              "`Attack`"
+            ],
+            [
+              "Any State",
+              "Die",
+              "off",
+              "`Die`"
+            ],
+            [
+              "Any State",
+              "Cheer",
+              "off",
+              "`Cheer`"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "Code drives the Animator",
+        "ideas": [
+          "`Animator.StringToHash` turns a name into a number once. It's faster, and a typo is in one place only."
+        ],
+        "build": [
+          "Replace `Enemy`.",
+          "Put `Skeleton` on the Minion, and delete `Walk Test`.",
+          "Play, and watch the Animator window. Then press `Die` in the Parameters list."
+        ],
+        "check": "It rises, walks, and chops at the gate. After `Die`, the bones slide along the road: the code doesn't know it's dead. You fix that next time.",
+        "code": [
+          {
+            "title": "Enemy.cs",
+            "file": "gg4.1.txt"
+          }
+        ]
+      },
+      {
+        "title": "Animation Events",
+        "ideas": [
+          "An event calls a method on an exact frame of a clip.",
+          "So the damage happens when the blade lands, not when the swing starts."
+        ],
+        "build": [
+          "For each row: select the clip, drag the preview to the percentage, then **Events → Add Event**, and type the function's name. **Apply**."
+        ],
+        "fix": [
+          "\"AnimationEvent has no receiver\": the script doesn't have that method yet. It comes in the next session."
+        ],
+        "tables": [
+          [
+            [
+              "File",
+              "Clip",
+              "At",
+              "Function"
+            ],
+            [
+              "`Rig_Medium_Special`",
+              "`Skeletons_Spawn_Ground`",
+              "98%",
+              "`OnRisen`"
+            ],
+            [
+              "`Rig_Medium_CombatMelee`",
+              "`Melee_1H_Attack_Chop`",
+              "55%",
+              "`OnGateHit`"
+            ],
+            [
+              "`Rig_Medium_Special`",
+              "`Skeletons_Death`",
+              "98%",
+              "`OnDeathFinished`"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "title": "Enemies that think",
+    "result": "Four kinds of skeleton march to the gate, and the gate shakes when they hit it",
+    "homework": "",
+    "parts": [
+      {
+        "title": "A state machine in code",
+        "ideas": [
+          "One state at a time: `enum` names the states, and `switch` does the work of each one.",
+          "An **enter step** runs once, when the state begins. Forgetting it is the most common mistake.",
+          "Two machines must agree: the one in code and the one in the Animator."
+        ],
+        "build": [
+          "Draw the skeleton's states on paper before you read the code."
+        ],
+        "tables": [
+          [
+            [
+              "State",
+              "What it does",
+              "Leaves for"
+            ],
+            [
+              "**Rising**",
+              "waits; it can't be hit yet",
+              "Walking, on the `OnRisen` event"
+            ],
+            [
+              "**Walking**",
+              "walks the road",
+              "At Gate, at the last waypoint; Dying, with no health left"
+            ],
+            [
+              "**At Gate**",
+              "waits for its blade to land",
+              "Dying, on the `OnGateHit` event, which costs the gate its lives"
+            ],
+            [
+              "**Dying**",
+              "waits for the fall to end; then it's removed",
+              "nothing: `OnDeathFinished` destroys it"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The gate shakes",
+        "ideas": [
+          "A **property clip** animates a door, with no bones at all."
+        ],
+        "build": [
+          "Select `Gate`, and make two clips at 30 samples, from the table.",
+          "In its controller: states `Shut` (the default) and `Shudder`, and a Trigger, `Hit`.",
+          "`Shut` → `Shudder` on `Hit`. `Shudder` → `Shut` with **Exit Time** `1`. **Transition Duration** `0` on both.",
+          "Create `Gate`, and add it."
+        ],
+        "tables": [
+          [
+            [
+              "Clip",
+              "Loop Time",
+              "Left door's Rotation.y",
+              "Right door's Rotation.y"
+            ],
+            [
+              "`Gate Shut`",
+              "on",
+              "`0` at `0:00` and `1:00`",
+              "`0` at `0:00` and `1:00`"
+            ],
+            [
+              "`Gate Shudder`",
+              "**off**",
+              "`0` at `0:00`, `4` at `0:02`, `-4` at `0:05`, `3` at `0:07`, `0` at `0:09`",
+              "the same numbers, each the other way: `0`, `-4`, `4`, `-3`, `0`"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "Gate.cs",
+            "file": "gg5.1.txt"
+          }
+        ]
+      },
+      {
+        "title": "The skeleton gets a mind",
+        "ideas": [
+          "`IsPlaying` always says yes for now. The real answer comes in session 8."
+        ],
+        "build": [
+          "An empty `Gate Game` at `(0, 0, 0)`, with the new `GateGame`.",
+          "Replace `Enemy`.",
+          "Rename the Minion to `Minion`, make it a prefab, and delete it from the scene."
+        ],
+        "code": [
+          {
+            "title": "GateGame.cs",
+            "file": "gg5.2.txt"
+          },
+          {
+            "title": "Enemy.cs",
+            "file": "gg5.3.txt"
+          }
+        ]
+      },
+      {
+        "title": "They keep coming",
+        "ideas": [
+          "A spawner makes them, and hands each one what it needs: the road, the gate, the game.",
+          "`(next + 1) % kinds.Length` goes round the array, again and again."
+        ],
+        "build": [
+          "An empty `Skeletons` at `(0, 0, 0)`.",
+          "Create `WaveSpawner`, on `Gate Game`. Fill in its fields."
+        ],
+        "check": "A new Minion rises every three seconds. Press **H** to hurt them all. At the gate, the doors shake on the blow.",
+        "code": [
+          {
+            "title": "WaveSpawner.cs",
+            "file": "gg5.4.txt"
+          }
+        ]
+      },
+      {
+        "title": "Four kinds, one script",
+        "ideas": [
+          "Same script, other numbers: that's a new enemy.",
+          "An **Override Controller** keeps the states and arrows, and changes only the clips.",
+          "Each kind asks the player a different question. The Rogue is fast. The Warrior is strong."
+        ],
+        "build": [
+          "Set up the three clips. On each clip: all three **Root Transform** rows → **Bake Into Pose**, **Based Upon** **Original**. Then **Apply**.",
+          "In `Animation`: **Create → Animation → Animator Override Controller**, three times, with **Controller** set to `Skeleton`.",
+          "Make the other three skeletons like the Minion, with the numbers from the table. Make them prefabs.",
+          "On the spawner, put all four in **Kinds**."
+        ],
+        "check": "Four kinds in turn. The Rogue overtakes the Minion, and the Bone Mage is slow and huge.",
+        "tables": [
+          [
+            [
+              "File",
+              "Clip",
+              "Loop Time",
+              "Event"
+            ],
+            [
+              "`Rig_Medium_MovementBasic`",
+              "`Running_A`",
+              "on",
+              ""
+            ],
+            [
+              "`Rig_Medium_MovementBasic`",
+              "`Walking_A`",
+              "on",
+              ""
+            ],
+            [
+              "`Rig_Medium_CombatMelee`",
+              "`Melee_2H_Attack_Chop`",
+              "off",
+              "`OnGateHit` at 55%"
+            ]
+          ],
+          [
+            [
+              "Override Controller",
+              "Clip in `Skeleton`",
+              "Played instead"
+            ],
+            [
+              "`Rogue Override`",
+              "`Skeletons_Walking`",
+              "`Running_A` (MovementBasic)"
+            ],
+            [
+              "`Warrior Override`",
+              "`Skeletons_Walking`",
+              "`Walking_A` (MovementBasic)"
+            ],
+            [
+              "`Bone Mage Override`",
+              "`Melee_1H_Attack_Chop`",
+              "`Melee_2H_Attack_Chop` (CombatMelee)"
+            ]
+          ],
+          [
+            [
+              "Kind",
+              "Model",
+              "Scale",
+              "Max Health",
+              "Speed",
+              "Bounty",
+              "Lives Cost",
+              "Weapons"
+            ],
+            [
+              "**Minion**",
+              "`Skeleton_Minion`",
+              "0.42",
+              "6",
+              "1.5",
+              "5",
+              "1",
+              "`Skeleton_Blade` on `handslot.r`"
+            ],
+            [
+              "**Rogue**",
+              "`Skeleton_Rogue`",
+              "0.42",
+              "4",
+              "2.6",
+              "6",
+              "1",
+              "none: it runs"
+            ],
+            [
+              "**Warrior**",
+              "`Skeleton_Warrior`",
+              "0.42",
+              "18",
+              "1",
+              "12",
+              "2",
+              "`Skeleton_Axe` on `handslot.r`, `Skeleton_Shield_Large_A` on `handslot.l`"
+            ],
+            [
+              "**Bone Mage**",
+              "`Skeleton_Mage`",
+              "0.62",
+              "150",
+              "0.7",
+              "100",
+              "5",
+              "`Skeleton_Staff` on `handslot.r`"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "n": 4,
+    "title": "Gold and places to build",
+    "result": "Gold and lives on the screen, and thirteen plots to build on",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Earn and spend",
+        "ideas": [
+          "This piece of the loop: **earn gold**, and spend it.",
+          "A price makes a choice. If you can afford everything, nothing you choose matters."
+        ]
+      },
+      {
+        "title": "UI for a game",
+        "ideas": [
+          "The **Canvas Scaler** keeps the screen right on every monitor.",
+          "Anything the player only looks at: untick **Raycast Target**, or it steals the clicks."
+        ],
+        "build": [
+          "All the pictures in `Art/UI` and `Art/Icons`: the settings from the first table. **Apply**.",
+          "Select the font `LilitaOne-Regular`: **Assets → Create → TextMeshPro → Font Asset → SDF**. Import **TMP Essentials** when Unity asks, then do it again.",
+          "**Project Settings → TextMesh Pro → Settings**: make it the **Default Font Asset**.",
+          "A Canvas: **Scale With Screen Size**, `1920 × 1080`, **Match** `0.5`.",
+          "Make the gold and the lives from the table. Bars show `Bar`, icons `Coin` and `Hearts`, texts size `44`."
+        ],
+        "fix": [
+          "To put UI inside another object, right-click the parent in the Hierarchy. The **GameObject** menu puts it on the Canvas."
+        ],
+        "tables": [
+          [
+            [
+              "Setting",
+              "Value"
+            ],
+            [
+              "**Texture Type**",
+              "**Sprite (2D and UI)**"
+            ],
+            [
+              "**Sprite Mode**",
+              "**Single**"
+            ],
+            [
+              "**Generate Mipmaps** (under **Advanced**)",
+              "off"
+            ],
+            [
+              "**Filter Mode**",
+              "**Bilinear**"
+            ]
+          ],
+          [
+            [
+              "Object",
+              "Type",
+              "Parent",
+              "Anchor",
+              "Pos",
+              "Size"
+            ],
+            [
+              "`Gold Bar`",
+              "Image",
+              "Canvas",
+              "top-left",
+              "(30, −30)",
+              "264 × 95"
+            ],
+            [
+              "`Icon`",
+              "Image",
+              "Gold Bar",
+              "middle-left",
+              "(14, 0)",
+              "66 × 66"
+            ],
+            [
+              "`Gold Text`",
+              "Text - TextMeshPro",
+              "Gold Bar",
+              "middle-left",
+              "(100, 2)",
+              "160 × 80"
+            ],
+            [
+              "`Lives Bar`",
+              "Image",
+              "Canvas",
+              "top-left",
+              "(320, −30)",
+              "264 × 95"
+            ],
+            [
+              "`Icon`",
+              "Image",
+              "Lives Bar",
+              "middle-left",
+              "(14, 0)",
+              "66 × 66"
+            ],
+            [
+              "`Lives Text`",
+              "Text - TextMeshPro",
+              "Lives Bar",
+              "middle-left",
+              "(100, 2)",
+              "160 × 80"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The bank",
+        "ideas": [
+          "Only the bank can change the gold: `private set`.",
+          "`TrySpend` answers yes or no, so nobody spends gold they don't have."
+        ],
+        "build": [
+          "Create `Bank`, on `Gate Game`, and drag in the two texts.",
+          "Replace `GateGame` and `Gate`. Fill in their new fields."
+        ],
+        "check": "When skeletons reach the gate, the lives go down. At 0, the Console says the gate has fallen.",
+        "code": [
+          {
+            "title": "Bank.cs",
+            "file": "gg7.3.txt"
+          },
+          {
+            "title": "GateGame.cs",
+            "file": "gg7.4.txt"
+          },
+          {
+            "title": "Gate.cs",
+            "file": "gg7.5.txt"
+          }
+        ]
+      },
+      {
+        "title": "Plots",
+        "ideas": [
+          "A plot knows one thing: which tower stands on it.",
+          "The **Plot** layer lets a click find plots, and nothing else."
+        ],
+        "build": [
+          "Create `Tower`: it's almost empty for now.",
+          "Add a layer, `Plot`.",
+          "An empty `Build Plot` on that layer, with `building_dirt` inside and a **Box Collider**: **Center** `(0, 0.1, 0)`, **Size** `(1.8, 0.2, 2)`.",
+          "Create `BuildPlot`, add it, and make the plot a prefab."
+        ],
+        "code": [
+          {
+            "title": "Tower.cs",
+            "file": "gg7.6.txt"
+          },
+          {
+            "title": "BuildPlot.cs",
+            "file": "gg7.7.txt"
+          }
+        ]
+      },
+      {
+        "title": "Paint the plots",
+        "build": [
+          "Inside `Battlefield`, an empty `Build Plots` with a **Tilemap** component.",
+          "Two empty objects at `(0, 0, 0)`: `Towers` and `Shots`.",
+          "**Active Target**: `Build Plots`. Paint the prefab on the 13 `b` cells.",
+          "Select all 13, and fill in **Game**, **Tower Group** and **Shot Group** at once."
+        ],
+        "tables": [
+          [
+            [
+              "Row",
+              "Columns"
+            ],
+            [
+              "6",
+              "3, 6, 9"
+            ],
+            [
+              "5",
+              "4, 7"
+            ],
+            [
+              "3",
+              "3, 6, 10"
+            ],
+            [
+              "2",
+              "2, 5, 8"
+            ],
+            [
+              "0",
+              "4, 7"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The Arrow tower's body",
+        "build": [
+          "An empty `Arrow Tower`, with `building_tower_base_green` inside, named `Base`.",
+          "Inside it, an empty `Top` at `(0, 1.38, 0)`. On that, the `Ranger`: **Scale** `0.36`, **Apply Root Motion** off.",
+          "`bow_withString` on its `handslot.l`.",
+          "In `Rig_Medium_CombatRanged`, set up `Ranged_Bow_Idle`: **Loop Time** on. On each clip: all three **Root Transform** rows → **Bake Into Pose**, **Based Upon** **Original**. Then **Apply**.",
+          "A controller, `Crew`, with that clip as the state `Idle`. Put it on the Ranger.",
+          "Add `Tower`: **Title** `Arrow Tower`, **Cost** `50`. Make it a prefab, and delete it from the scene."
+        ],
+        "check": "The prefab shows an archer standing on a stone tower."
+      }
+    ]
+  },
+  {
+    "n": 5,
+    "title": "A tower that shoots",
+    "result": "You click a plot, build a tower, and its archer shoots the skeletons",
+    "homework": "",
+    "parts": [
+      {
+        "title": "The build menu",
+        "ideas": [
+          "A button you can't afford looks locked. The player understands without reading."
+        ],
+        "build": [
+          "Make the menu from the table. `Build Menu` shows `PanelRibbon`, with its **Pivot** at `(0.5, 0)`. Keep its **Raycast Target**.",
+          "`Bow Button`: delete its text. **Transition** → **Sprite Swap**, with the four pictures from the second table.",
+          "`Icon` shows `Bow`, `Bow Coin` shows `Coin`, and `Bow Price` says `50`.",
+          "Create `BuildMenu`, add it, fill in its fields, then switch the menu off."
+        ],
+        "tables": [
+          [
+            [
+              "Object",
+              "Type",
+              "Parent",
+              "Anchor",
+              "Pos",
+              "Size"
+            ],
+            [
+              "`Build Menu`",
+              "Image",
+              "Canvas",
+              "bottom-left",
+              "(0, 0)",
+              "450 × 343"
+            ],
+            [
+              "`Title`",
+              "Text - TextMeshPro",
+              "Build Menu",
+              "middle-center",
+              "(0, 136)",
+              "300 × 60"
+            ],
+            [
+              "`Bow Button`",
+              "Button - TextMeshPro",
+              "Build Menu",
+              "middle-center",
+              "(−130, 20)",
+              "112 × 112"
+            ],
+            [
+              "`Icon`",
+              "Image",
+              "Bow Button",
+              "middle-center",
+              "(0, 4)",
+              "65 × 65"
+            ],
+            [
+              "`Bow Coin`",
+              "Image",
+              "Build Menu",
+              "middle-center",
+              "(−160, −70)",
+              "36 × 38"
+            ],
+            [
+              "`Bow Price`",
+              "Text - TextMeshPro",
+              "Build Menu",
+              "middle-center",
+              "(−112, −70)",
+              "80 × 50"
+            ]
+          ],
+          [
+            [
+              "Button state",
+              "pzUH picture"
+            ],
+            [
+              "**Normal**",
+              "`SquareNormal`"
+            ],
+            [
+              "**Highlighted**",
+              "`SquareHover`"
+            ],
+            [
+              "**Pressed**",
+              "`SquareClick`"
+            ],
+            [
+              "**Disabled**",
+              "`SquareLocked`"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "BuildMenu.cs",
+            "file": "gg7.8.txt"
+          }
+        ]
+      },
+      {
+        "title": "Which plot did you click?",
+        "ideas": [
+          "The camera makes a **ray** through the mouse. `Physics.Raycast` says what it hits first.",
+          "You used a 2D point in Tank Arena. In 3D, it's a ray."
+        ],
+        "build": [
+          "Create `Picker`, on `Gate Game`. **Plot Mask** is the `Plot` layer."
+        ],
+        "check": "Click a plot, then the bow: a tower appears, and the gold goes from 120 to 70. With 20 gold left, the button is locked.",
+        "code": [
+          {
+            "title": "Picker.cs",
+            "file": "gg7.9.txt"
+          }
+        ]
+      },
+      {
+        "title": "Skeletons that can be found",
+        "ideas": [
+          "A tower asks physics: \"who is inside this circle?\" So skeletons need a collider and a layer."
+        ],
+        "build": [
+          "Add a layer, `Enemy`.",
+          "On all four skeleton prefabs: that layer, on this object only.",
+          "A **Capsule Collider**: **Is Trigger**, **Center** `(0, 1.1, 0)`, **Radius** `0.5`, **Height** `2.2`.",
+          "A **Rigidbody**: **Is Kinematic**, no gravity.",
+          "Replace `Enemy`."
+        ],
+        "code": [
+          {
+            "title": "Enemy.cs",
+            "file": "gg8.2.txt"
+          }
+        ]
+      },
+      {
+        "title": "The tower thinks too",
+        "ideas": [
+          "Same idea as the skeleton: states, and one thing at a time.",
+          "It shoots the skeleton that's **furthest along the road**, not the nearest. That's the most dangerous one."
+        ],
+        "build": [
+          "Set up the two bow clips. On each clip: all three **Root Transform** rows → **Bake Into Pose**, **Based Upon** **Original**. Then **Apply**.",
+          "In `Crew`: a Bool `Aiming`, a Trigger `Fire`, and the states `Aim` and `Shoot`. `Shoot`'s **Speed** is `2`.",
+          "Make the arrows from the last table, with **Transition Duration** `0.1`."
+        ],
+        "tables": [
+          [
+            [
+              "State",
+              "What it does",
+              "Leaves for"
+            ],
+            [
+              "**Idle**",
+              "looks for a target in range",
+              "Aim, when it finds one"
+            ],
+            [
+              "**Aim**",
+              "turns to face its target",
+              "Fire, once it faces it; Idle, if no target is left in range"
+            ],
+            [
+              "**Fire**",
+              "waits for the release frame",
+              "Reload, on the `OnRelease` event"
+            ],
+            [
+              "**Reload**",
+              "waits",
+              "Aim, after **Reload Seconds**"
+            ]
+          ],
+          [
+            [
+              "File",
+              "Clip",
+              "Loop Time",
+              "Event"
+            ],
+            [
+              "`Rig_Medium_CombatRanged`",
+              "`Ranged_Bow_Aiming_Idle`",
+              "on",
+              ""
+            ],
+            [
+              "`Rig_Medium_CombatRanged`",
+              "`Ranged_Bow_Release`",
+              "off",
+              "`OnRelease` at 15%"
+            ]
+          ],
+          [
+            [
+              "From",
+              "To",
+              "Has Exit Time",
+              "Conditions"
+            ],
+            [
+              "Idle",
+              "Aim",
+              "off",
+              "`Aiming` true"
+            ],
+            [
+              "Aim",
+              "Idle",
+              "off",
+              "`Aiming` false"
+            ],
+            [
+              "Aim",
+              "Shoot",
+              "off",
+              "`Fire`"
+            ],
+            [
+              "Shoot",
+              "Aim",
+              "on, **Exit Time** `0.9`",
+              "none"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The arrow",
+        "ideas": [
+          "The arrow leaves on the **release frame**, through an Animation Event."
+        ],
+        "build": [
+          "An empty `Arrow`, with `arrow_bow` inside, named `Model`: **Rotation** `(90, 0, 0)`, **Scale** `0.9`.",
+          "A material, `Particle`: **URP → Particles → Unlit**, **Transparent**, **Base Map** `Default-Particle`.",
+          "A **Trail Renderer**: **Time** `0.2`, **Width** `0.05` down to `0`, white fading out, material `Particle`, no shadows.",
+          "Create `TowerLevel`, `Projectile` and `TowerCrew`, and replace `Tower`.",
+          "`Projectile` on `Arrow`: **Speed** `14`. Make it a prefab, and delete it from the scene."
+        ],
+        "code": [
+          {
+            "title": "TowerLevel.cs",
+            "file": "gg8.3.txt"
+          },
+          {
+            "title": "Projectile.cs",
+            "file": "gg8.4.txt"
+          },
+          {
+            "title": "Tower.cs",
+            "file": "gg8.5.txt"
+          },
+          {
+            "title": "TowerCrew.cs",
+            "file": "gg8.6.txt"
+          }
+        ]
+      },
+      {
+        "title": "Arm the tower",
+        "build": [
+          "Open the `Arrow Tower` prefab. In `Top`, an empty `Muzzle` at `(0, 0.45, 0)`.",
+          "`TowerCrew` on the `Ranger`. Drag the tower into it.",
+          "On `Tower`, **Stats**: **Cost** `50`, **Range** `4`, **Damage** `1`, **Reload Seconds** `1`.",
+          "**Crew** and **Turret**: the `Ranger`. Then the muzzle, the `Arrow` prefab, and **Enemy Mask** `Enemy`."
+        ],
+        "check": "The archer turns, aims and shoots. Six arrows bring down a Minion, and you earn 5 gold.",
+        "fix": [
+          "It never shoots: check **Enemy Mask**, and the layer on the skeletons.",
+          "It aims but never fires: `OnRelease` is missing on the clip."
+        ]
+      },
+      {
+        "title": "Four kinds of classes",
+        "ideas": [
+          "**MonoBehaviour**: a component, on an object.",
+          "**Plain C# class**: only data and logic. `TowerLevel` is one.",
+          "**ScriptableObject**: data kept as a file. Juice Tycoon uses them.",
+          "**ECS**: a different way, for thousands of objects. The User exam asks you to recognise it."
+        ]
+      }
+    ]
+  },
+  {
+    "n": 6,
+    "title": "Catapult and frost",
+    "result": "Three towers that work in three different ways",
+    "homework": "",
+    "parts": [
+      {
+        "title": "Three towers, three questions",
+        "ideas": [
+          "Arrow: one enemy at a time. Catapult: a crowd. Frost: buys time for the others.",
+          "If one tower is always the best, there's no choice to make. Each needs something it's **bad** at."
+        ]
+      },
+      {
+        "title": "One script, three shots",
+        "ideas": [
+          "Splash: everyone near the place where the stone lands.",
+          "Slow: a factor and a timer. The walk animation slows down too, with `WalkSpeed`."
+        ],
+        "build": [
+          "Replace `TowerLevel`, `Enemy` and `Projectile`."
+        ],
+        "code": [
+          {
+            "title": "TowerLevel.cs",
+            "file": "gg9.1.txt"
+          },
+          {
+            "title": "Enemy.cs",
+            "file": "gg9.2.txt"
+          },
+          {
+            "title": "Projectile.cs",
+            "file": "gg9.3.txt"
+          }
+        ]
+      },
+      {
+        "title": "Particles",
+        "build": [
+          "Make the three Particle Systems from the table. Their material is `Particle`, and they fade out with **Color over Lifetime**.",
+          "`Dust` and `Frost Burst` become prefabs.",
+          "`Frost` goes inside each skeleton prefab, at `(0, 1.1, 0)`, switched off. Drag it into `Enemy`'s **Frost**."
+        ],
+        "tables": [
+          [
+            [
+              "Setting",
+              "`Dust`",
+              "`Frost Burst`",
+              "`Frost`"
+            ],
+            [
+              "**Duration**, **Looping**",
+              "0.5, off",
+              "0.5, off",
+              "5, on"
+            ],
+            [
+              "**Start Lifetime**",
+              "0.4 to 0.8",
+              "0.4 to 0.8",
+              "0.8"
+            ],
+            [
+              "**Start Speed**",
+              "0.7 to 1.4",
+              "0.8 to 1.6",
+              "0.4"
+            ],
+            [
+              "**Start Size**",
+              "0.12 to 0.28",
+              "0.12 to 0.28",
+              "0.08 to 0.16"
+            ],
+            [
+              "**Start Color**",
+              "between `#B99A74` and `#8C7A66`",
+              "between `#DFF3FF` and `#7CC8FF`",
+              "between `#DFF3FF` and `#7CC8FF`"
+            ],
+            [
+              "**Gravity Modifier**",
+              "0.5",
+              "0",
+              "0"
+            ],
+            [
+              "**Simulation Space**",
+              "Local",
+              "Local",
+              "**World**"
+            ],
+            [
+              "**Scaling Mode**",
+              "Local",
+              "Local",
+              "**Shape**"
+            ],
+            [
+              "**Stop Action**",
+              "**Destroy**",
+              "**Destroy**",
+              "None"
+            ],
+            [
+              "**Emission**",
+              "**Rate over Time** 0; **Bursts** + : **Time** 0, **Count** 24",
+              "**Rate over Time** 0; a burst of 18",
+              "**Rate over Time** 18"
+            ],
+            [
+              "**Shape**",
+              "**Hemisphere**, **Radius** 0.3, **Rotation** (−90, 0, 0)",
+              "the same",
+              "**Sphere**, **Radius** 0.9"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The stone and the frost bolt",
+        "build": [
+          "`Stone`: `projectile_catapult` inside, **Scale** `1.3`. A grey trail, **Width** `0.12`. `Projectile`: **Kind** **Stone**, **Burst Prefab** `Dust`.",
+          "`Frost Bolt`: a sphere inside, **Scale** `0.22`, without its collider, with an **Unlit** material, `#BFE6FF`. A pale blue trail. `Projectile`: **Kind** **Frost**, **Speed** `9`, **Burst Prefab** `Frost Burst`.",
+          "Make both prefabs, and delete them from the scene."
+        ]
+      },
+      {
+        "title": "The Frost tower",
+        "build": [
+          "Set up the mage's clips. On each clip: all three **Root Transform** rows → **Bake Into Pose**, **Based Upon** **Original**. Then **Apply**.",
+          "`Mage Override`, on `Crew`: use the mage's clips from the second table.",
+          "Build it like the Arrow tower: `building_tower_base_blue`, the `Mage`, and `staff` on its `handslot.r`.",
+          "`Tower`: **Cost** `60`, **Range** `3.5`, **Damage** `1`, **Reload Seconds** `1.2`, **Splash Radius** `0`, **Slow Factor** `0.5`, **Slow Seconds** `2`, **Shot Prefab** `Frost Bolt`."
+        ],
+        "tables": [
+          [
+            [
+              "File",
+              "Clip",
+              "Loop Time",
+              "Event"
+            ],
+            [
+              "`Rig_Medium_General`",
+              "`Idle_A`",
+              "on",
+              ""
+            ],
+            [
+              "`Rig_Medium_CombatRanged`",
+              "`Ranged_Magic_Spellcasting`",
+              "on",
+              ""
+            ],
+            [
+              "`Rig_Medium_CombatRanged`",
+              "`Ranged_Magic_Shoot`",
+              "off",
+              "`OnRelease` at 40%"
+            ]
+          ],
+          [
+            [
+              "Crew",
+              "Idle",
+              "Aim",
+              "Shoot (`OnRelease` on the release frame)"
+            ],
+            [
+              "the archer: `Crew` itself",
+              "`Ranged_Bow_Idle`",
+              "`Ranged_Bow_Aiming_Idle`",
+              "`Ranged_Bow_Release`, at 15%"
+            ],
+            [
+              "the mage: `Mage Override`",
+              "`Idle_A`",
+              "`Ranged_Magic_Spellcasting`",
+              "`Ranged_Magic_Shoot`, at 40%: the staff points"
+            ],
+            [
+              "the catapult: `Catapult Override`",
+              "`Arm Rest`",
+              "`Arm Wound`",
+              "`Arm Throw`, at `0:04`: the spoon passes the top"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The Catapult",
+        "ideas": [
+          "The catapult has no bones. Its arm is three property clips, in the same `Crew` machine."
+        ],
+        "build": [
+          "An empty `Catapult Tower`, with `Top` at `(0, 1.38, 0)`. In it, `building_tower_catapult_red`, named `Catapult`, at `(0, -1.38, 0)`. `TowerCrew` on `Catapult`.",
+          "Select `Catapult`, and make the three clips from the table, at 30 samples.",
+          "`Catapult Override`, on `Crew`, with those clips. Put it on `Catapult`.",
+          "`Muzzle` in `Top`, at `(0, 0.5, 0)`.",
+          "`Tower`: **Cost** `80`, **Range** `5`, **Damage** `4`, **Reload Seconds** `2.6`, **Splash Radius** `1.2`, **Slow Factor** `1`, **Slow Seconds** `0`. **Crew** `Catapult`, **Turret** `catapult_turret_red`, **Shot Prefab** `Stone`."
+        ],
+        "tables": [
+          [
+            [
+              "Clip",
+              "Loop Time",
+              "`catapult_arm_red`'s Rotation.x",
+              "Event"
+            ],
+            [
+              "`Arm Rest`",
+              "on",
+              "`0` at `0:00` and `1:00`",
+              ""
+            ],
+            [
+              "`Arm Wound`",
+              "on",
+              "`-40` at `0:00` and `1:00`: pulled back",
+              ""
+            ],
+            [
+              "`Arm Throw`",
+              "**off**",
+              "`-40` at `0:00`, `95` at `0:06`, `95` at `0:18`, `-40` at `1:00`",
+              "`OnRelease` at `0:04`"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "Three buttons",
+        "build": [
+          "Duplicate the bow's button, coin and price twice, and move each copy 130 to the right of the one before.",
+          "Replace `BuildMenu`. Fill its three arrays in the same order: Arrow, Catapult, Frost."
+        ],
+        "check": "Stones hit a whole group, and frost turns skeletons blue and slow. To test, set **Start Gold** to `1000`, and back to `120` after.",
+        "code": [
+          {
+            "title": "BuildMenu.cs",
+            "file": "gg9.4.txt"
+          }
+        ]
+      },
+      {
+        "title": "Towers that can grow",
+        "ideas": [
+          "One Int, `Level`, switches the whole look of a tower. The next session uses it."
+        ],
+        "build": [
+          "In each tower: `Upper`, its base model again, at `(0, 1.2, 0)`, **Scale** `(1, 0.8, 1)`, switched off. On the Catapult tower, at `(0, 0, 0)`.",
+          "In `Top`: an empty `Flags`, switched off, with two flags in the tower's colour. On the Catapult, their height is `0.12`."
+        ],
+        "tables": [
+          [
+            [
+              "Flag",
+              "Position",
+              "Rotation",
+              "Scale"
+            ],
+            [
+              "`Flag Left`",
+              "(−0.38, −0.05, 0.1)",
+              "(0, 90, 0)",
+              "2.6"
+            ],
+            [
+              "`Flag Right`",
+              "(0.38, −0.05, 0.1)",
+              "(0, 90, 0)",
+              "2.6"
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "n": 7,
+    "title": "Upgrades and waves",
+    "result": "Towers with three levels, and ten waves of skeletons",
+    "homework": "Play all ten waves. Write down where you lost, and which tower you never used.",
+    "parts": [
+      {
+        "title": "Build more, or build better?",
+        "ideas": [
+          "Upgrading asks a new question: **one strong tower, or two weak ones?**",
+          "Selling gives back less than you paid. A mistake costs something, but it doesn't end the game."
+        ]
+      },
+      {
+        "title": "Three levels",
+        "ideas": [
+          "The looks are in clips, so the code only sets one number."
+        ],
+        "build": [
+          "Drag `Arrow Tower` into the scene. Make three clips at 30 samples, **Loop Time** off, from the table.",
+          "Rename its controller to `Tower`: states `Level 1`, `Level 2`, `Level 3`, and an Int `Level`, default `1`.",
+          "From **Any State** to each one: `Level` **Equals** its number, duration `0`, **Can Transition To Self** off.",
+          "**Overrides → Apply All**, then delete it from the scene. Put the same controller on the other two towers.",
+          "Replace `Tower`, and fill in three **Levels** on each prefab."
+        ],
+        "tables": [
+          [
+            [
+              "Property",
+              "Keys, in every clip",
+              "Level 1",
+              "Level 2",
+              "Level 3"
+            ],
+            [
+              "`Arrow Tower`: **Scale** (x, y and z)",
+              "`0.9` at `0:00`, `1.1` at `0:04`, `1` at `0:08`",
+              "✓",
+              "✓",
+              "✓"
+            ],
+            [
+              "`Upper`: **Is Active**",
+              "at `0:00` and `0:08`",
+              "off",
+              "on",
+              "on"
+            ],
+            [
+              "`Top`: **Position.y**",
+              "at `0:00` and `0:08`",
+              "`1.38`",
+              "`2.58`",
+              "`2.58`"
+            ],
+            [
+              "`Top/Flags`: **Is Active**",
+              "at `0:00` and `0:08`",
+              "off",
+              "off",
+              "on"
+            ]
+          ],
+          [
+            [
+              "Tower",
+              "Level 1",
+              "Level 2",
+              "Level 3"
+            ],
+            [
+              "**Arrow**",
+              "50 · range 4 · 1 damage · every 1 s",
+              "+40 · 4.5 · 2 · 0.85 s",
+              "+70 · 5 · 3 · 0.7 s"
+            ],
+            [
+              "**Catapult**",
+              "80 · range 5 · 4 damage, splash 1.2 · every 2.6 s",
+              "+60 · 5.5 · 6, splash 1.4 · 2.4 s",
+              "+100 · 6 · 9, splash 1.6 · 2.2 s"
+            ],
+            [
+              "**Frost**",
+              "60 · range 3.5 · 1 damage, half speed for 2 s · every 1.2 s",
+              "+50 · 4 · 1, 2.5 s",
+              "+80 · 4.5 · 2, 3 s, splash 1"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "Tower.cs",
+            "file": "gg10.1.txt"
+          }
+        ]
+      },
+      {
+        "title": "The tower menu",
+        "build": [
+          "An empty `Range Ring` with a **Line Renderer**: **World Space**, **Width** `0.08`, material `Particle`. Create `RangeRing`, and add it.",
+          "Make the menu from the table. It shows `PanelPlain`, with **Pivot** `(0.5, 0)`.",
+          "`Upgrade Button` shows `UpgradeButton`, locked `UpgradeButtonLocked`. The stars show `Star`.",
+          "Create `TowerMenu`, fill in its fields, and switch the menu off. Replace `Picker`."
+        ],
+        "check": "Click a tower: you see its range, its stars and two buttons. Each upgrade makes it taller.",
+        "tables": [
+          [
+            [
+              "Object",
+              "Type",
+              "Parent",
+              "Anchor",
+              "Pos",
+              "Size"
+            ],
+            [
+              "`Tower Menu`",
+              "Image",
+              "Canvas",
+              "bottom-left",
+              "(0, 0)",
+              "470 × 322"
+            ],
+            [
+              "`Title`",
+              "Text - TextMeshPro",
+              "Tower Menu",
+              "middle-center",
+              "(0, 100)",
+              "400 × 56"
+            ],
+            [
+              "`Star 1`, `Star 2`, `Star 3`",
+              "Image",
+              "Tower Menu",
+              "middle-center",
+              "(−52, 52), (0, 52), (52, 52)",
+              "44 × 41"
+            ],
+            [
+              "`Upgrade Button`",
+              "Button - TextMeshPro",
+              "Tower Menu",
+              "middle-center",
+              "(−90, −30)",
+              "104 × 104"
+            ],
+            [
+              "`Upgrade Price`",
+              "Text - TextMeshPro",
+              "Tower Menu",
+              "middle-center",
+              "(−90, −112)",
+              "150 × 50"
+            ],
+            [
+              "`Sell Button`",
+              "Button - TextMeshPro",
+              "Tower Menu",
+              "middle-center",
+              "(90, −30)",
+              "104 × 104"
+            ],
+            [
+              "`Icon`",
+              "Image",
+              "Sell Button",
+              "middle-center",
+              "(0, 4)",
+              "60 × 60"
+            ],
+            [
+              "`Sell Value`",
+              "Text - TextMeshPro",
+              "Tower Menu",
+              "middle-center",
+              "(90, −112)",
+              "170 × 50"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "RangeRing.cs",
+            "file": "gg10.2.txt"
+          },
+          {
+            "title": "TowerMenu.cs",
+            "file": "gg10.3.txt"
+          },
+          {
+            "title": "Picker.cs",
+            "file": "gg10.4.txt"
+          }
+        ]
+      },
+      {
+        "title": "Waves are data",
+        "ideas": [
+          "A wave is a list of groups: who, how many, how far apart.",
+          "The designer changes the waves without touching the code.",
+          "Look at the table: each wave teaches the player one new thing, then mixes it with the old ones."
+        ],
+        "build": [
+          "Create `SpawnGroup` and `Wave`. They aren't components.",
+          "Replace `GateGame`.",
+          "Make the wave's UI from the table. `Start Wave Button` shows `ButtonNormal`, with **Sprite Swap**. Switch it off.",
+          "Replace `WaveSpawner`, fill in its fields, then type in the ten waves."
+        ],
+        "check": "**Start Wave** begins the first wave. When the road is empty, you get a bonus, and the next one counts down.",
+        "tables": [
+          [
+            [
+              "Object",
+              "Type",
+              "Parent",
+              "Anchor",
+              "Pos",
+              "Size"
+            ],
+            [
+              "`Wave Bar`",
+              "Image",
+              "Canvas",
+              "top-left",
+              "(610, −30)",
+              "340 × 95"
+            ],
+            [
+              "`Icon`",
+              "Image",
+              "Wave Bar",
+              "middle-left",
+              "(14, 0)",
+              "66 × 66"
+            ],
+            [
+              "`Wave Text`",
+              "Text - TextMeshPro",
+              "Wave Bar",
+              "middle-left",
+              "(100, 2)",
+              "230 × 80"
+            ],
+            [
+              "`Message Text`",
+              "Text - TextMeshPro",
+              "Canvas",
+              "middle-center",
+              "(0, 300)",
+              "1400 × 100"
+            ],
+            [
+              "`Countdown Text`",
+              "Text - TextMeshPro",
+              "Canvas",
+              "middle-center",
+              "(0, −330)",
+              "1400 × 70"
+            ],
+            [
+              "`Start Wave Button`",
+              "Button - TextMeshPro",
+              "Canvas",
+              "middle-center",
+              "(0, −430)",
+              "360 × 140"
+            ],
+            [
+              "`Icon`",
+              "Image",
+              "Start Wave Button",
+              "middle-left",
+              "(34, 4)",
+              "64 × 64"
+            ]
+          ],
+          [
+            [
+              "Wave",
+              "Name",
+              "Groups: which skeleton, how many, seconds apart"
+            ],
+            [
+              "1",
+              "The First Rising",
+              "6 Minions, 1.6"
+            ],
+            [
+              "2",
+              "More Bones",
+              "10 Minions, 1.2"
+            ],
+            [
+              "3",
+              "Hooded Runners",
+              "6 Minions, 1.2; then 4 Rogues, 0.9"
+            ],
+            [
+              "4",
+              "The Quick Ones",
+              "10 Rogues, 0.7"
+            ],
+            [
+              "5",
+              "Shields",
+              "2 Warriors, 2.5; then 8 Minions, 1"
+            ],
+            [
+              "6",
+              "The Wall of Shields",
+              "6 Warriors, 2"
+            ],
+            [
+              "7",
+              "Run and Hide",
+              "10 Rogues, 0.6; then 4 Warriors, 2"
+            ],
+            [
+              "8",
+              "The Long March",
+              "14 Minions, 0.8; 6 Rogues, 0.7; 3 Warriors, 2"
+            ],
+            [
+              "9",
+              "Iron and Bone",
+              "8 Warriors, 1.6; then 8 Rogues, 0.6"
+            ],
+            [
+              "10",
+              "The Bone Mage",
+              "10 Minions, 0.9; 6 Warriors, 1.8; the Bone Mage"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "SpawnGroup.cs",
+            "file": "gg11.1.txt"
+          },
+          {
+            "title": "Wave.cs",
+            "file": "gg11.2.txt"
+          },
+          {
+            "title": "GateGame.cs",
+            "file": "gg11.3.txt"
+          },
+          {
+            "title": "WaveSpawner.cs",
+            "file": "gg11.4.txt"
+          }
+        ]
+      },
+      {
+        "title": "Health bars and double speed",
+        "ideas": [
+          "A bar appears only after the first hit. A clean screen is easier to read.",
+          "Double speed is `Time.timeScale = 2`."
+        ],
+        "build": [
+          "In each skeleton prefab: `Health Bar`, a **World Space** Canvas. **Pos** `(0, 2.75, 0)`, `100 × 14`, **Scale** `0.019`.",
+          "Inside it: `Back`, black at 60%, and `Fill`, `96 × 10`, showing `HealthFill`, **Filled**, **Horizontal**.",
+          "Create `EnemyHealthBar`, add it, and replace `Enemy`. Fill in the new fields.",
+          "The two buttons from the table. Replace `GateGame`, and fill in its new fields."
+        ],
+        "check": "Hit a skeleton and its bar appears. **x2** makes everything faster.",
+        "tables": [
+          [
+            [
+              "Object",
+              "Type",
+              "Parent",
+              "Anchor",
+              "Pos",
+              "Size"
+            ],
+            [
+              "`Speed Button`",
+              "Button - TextMeshPro",
+              "Canvas",
+              "top-right",
+              "(−170, −30)",
+              "120 × 120"
+            ],
+            [
+              "`Pause Button`",
+              "Button - TextMeshPro",
+              "Canvas",
+              "top-right",
+              "(−30, −30)",
+              "120 × 120"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "EnemyHealthBar.cs",
+            "file": "gg12.1.txt"
+          },
+          {
+            "title": "Enemy.cs",
+            "file": "gg12.2.txt"
+          },
+          {
+            "title": "GateGame.cs",
+            "file": "gg12.3.txt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "n": 8,
+    "title": "The finished game",
+    "result": "A whole game: start, pause, win, lose, sound and light",
+    "homework": "Build the game for the Web, as you did with Tank Arena, and put it on itch.io with the credits. Then add your own idea, and be ready to explain which part of the loop it changes.",
+    "parts": [
+      {
+        "title": "Four panels",
+        "build": [
+          "`Start Panel` from the table: it covers the screen, black at 55%. `Window` shows `PanelSquare`, and `Ribbon` shows `Ribbon`.",
+          "`How To Play`: how to build, upgrade and start a wave, in your own words.",
+          "`Credits`: *Icons by Lorc, Delapouite, Skoll and sbed: game-icons.net, CC BY 3.0*. The icons' licence asks for this, so don't leave it out.",
+          "Duplicate the panel for the other three, and change them from the second table. Switch all four off."
+        ],
+        "tables": [
+          [
+            [
+              "Object",
+              "Type",
+              "Parent",
+              "Anchor",
+              "Pos",
+              "Size"
+            ],
+            [
+              "`Start Panel`",
+              "Image",
+              "Canvas",
+              "stretch, both ways",
+              "—",
+              "the whole screen"
+            ],
+            [
+              "`Window`",
+              "Image",
+              "Start Panel",
+              "middle-center",
+              "(0, 0)",
+              "760 × 806"
+            ],
+            [
+              "`Ribbon`",
+              "Image",
+              "Window",
+              "top-center",
+              "(0, 46)",
+              "560 × 113"
+            ],
+            [
+              "`Title`",
+              "Text - TextMeshPro",
+              "Ribbon",
+              "middle-center",
+              "(0, 6)",
+              "300 × 70"
+            ],
+            [
+              "`How To Play`",
+              "Text - TextMeshPro",
+              "Window",
+              "middle-center",
+              "(0, 40)",
+              "620 × 470"
+            ],
+            [
+              "`Play Button`",
+              "Button - TextMeshPro",
+              "Window",
+              "middle-center",
+              "(0, −245)",
+              "300 × 118"
+            ],
+            [
+              "`Credits`",
+              "Text - TextMeshPro",
+              "Window",
+              "middle-center",
+              "(0, −332)",
+              "640 × 50"
+            ]
+          ],
+          [
+            [
+              "Panel",
+              "Window",
+              "Title",
+              "Its own parts (in the Window)"
+            ],
+            [
+              "`Pause Panel`",
+              "`PanelTall`, 520 × 700",
+              "`Paused`",
+              "`Resume Button` (0, 120) and `Restart Button` (0, −20), 300 × 118; `Volume Label`, a text `Volume`, size 32, at (0, −130), 300 × 50; `Volume Slider`, **UI (Canvas) → Slider**, at (0, −190), width 300, **Scale** (1.4, 1.4, 1), **Value** 1"
+            ],
+            [
+              "`Win Panel`",
+              "`PanelSquare`, 700 × 742",
+              "`Victory!`",
+              "`Crown`, an image of `Crown`, anchored top-center at (0, −70), under the ribbon, 240 × 164; `Win Text`, `The gate held!`, size 40, at (0, 30), 600 × 300; `Play Again Button` (0, −230), 330 × 124"
+            ],
+            [
+              "`Lose Panel`",
+              "`PanelSquare`, 700 × 742",
+              "`Defeat`",
+              "`Lose Text`, `The gate has fallen`, size 44, at (0, 40), 600 × 200; `Try Again Button` (0, −230), 330 × 124"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "The game is a state machine too",
+        "ideas": [
+          "Skeleton, tower, spawner, and now the whole game: the same idea, four times.",
+          "**Restart** puts every piece back by hand. The table is your checklist."
+        ],
+        "build": [
+          "On `Gate`: a third clip, `Gate Broken`, **Loop Time** off: the doors turn to `100` and `-100` at `0:18`.",
+          "In its controller: a Bool, `Broken`, from **Any State** to a new state `Broken`.",
+          "Replace `WaveSpawner`, `Gate` and `GateGame`. Fill in `GateGame` from the last table.",
+          "Create `PauseMenu`, on `Pause Panel`."
+        ],
+        "check": "**Esc** pauses. At 0 lives the doors burst open, and the skeletons cheer. **Try Again** starts clean.",
+        "fix": [
+          "\"Object reference not set\": one of `GateGame`'s fields is empty."
+        ],
+        "tables": [
+          [
+            [
+              "State",
+              "Leaves for"
+            ],
+            [
+              "**Start**",
+              "Playing, on **Play**"
+            ],
+            [
+              "**Playing**",
+              "Paused, on Esc, P or the pause button; Won; Lost"
+            ],
+            [
+              "**Paused**",
+              "Playing, on Resume, Esc or P; or Restart"
+            ],
+            [
+              "**Won**",
+              "Playing, through Restart, on **Play Again**"
+            ],
+            [
+              "**Lost**",
+              "Playing, through Restart, on **Try Again**"
+            ]
+          ],
+          [
+            [
+              "Piece",
+              "On Restart"
+            ],
+            [
+              "`WaveSpawner.ResetSpawner`",
+              "stops its coroutine, destroys every skeleton, back to wave 0 and Waiting"
+            ],
+            [
+              "the shots",
+              "every arrow, stone and bolt still flying is destroyed"
+            ],
+            [
+              "`BuildPlot.Clear`, on every plot",
+              "destroys its tower"
+            ],
+            [
+              "`Bank.ResetBank`",
+              "120 gold, 10 lives"
+            ],
+            [
+              "`Gate.ResetGate`",
+              "the doors shut"
+            ],
+            [
+              "`GateGame`",
+              "normal speed, no message, the build music, and Playing"
+            ]
+          ],
+          [
+            [
+              "Field",
+              "Drag in"
+            ],
+            [
+              "**Bank**, **Spawner**, **Picker**",
+              "`Gate Game` itself"
+            ],
+            [
+              "**Gate**",
+              "`Gate`"
+            ],
+            [
+              "**Plots**, **Skeletons**, **Shots**",
+              "`Build Plots`, `Skeletons`, `Shots`"
+            ],
+            [
+              "**Message Text**",
+              "`Message Text`"
+            ],
+            [
+              "**Start Panel**, **Play Button**",
+              "`Start Panel`, and its `Play Button`"
+            ],
+            [
+              "**Pause Button**, **Speed Button**, **Speed Text**",
+              "`Pause Button`, `Speed Button`, and its `Label`"
+            ],
+            [
+              "**Pause Panel**",
+              "`Pause Panel`"
+            ],
+            [
+              "**Win Panel**, **Win Text**, **Play Again Button**",
+              "`Win Panel`, its `Win Text`, its `Play Again Button`"
+            ],
+            [
+              "**Lose Panel**, **Try Again Button**",
+              "`Lose Panel`, and its `Try Again Button`"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "WaveSpawner.cs",
+            "file": "gg13.1.txt"
+          },
+          {
+            "title": "Gate.cs",
+            "file": "gg13.2.txt"
+          },
+          {
+            "title": "GateGame.cs",
+            "file": "gg13.3.txt"
+          },
+          {
+            "title": "PauseMenu.cs",
+            "file": "gg13.4.txt"
+          }
+        ]
+      },
+      {
+        "title": "Sound",
+        "ideas": [
+          "Each sound belongs to an event that already exists. You only add one line there."
+        ],
+        "build": [
+          "An **Audio Source**, **Play On Awake** off, on the four skeletons, the three towers and `Gate`.",
+          "Two on `Gate Game`: one for sounds, and one for music, with **Loop** on and **Volume** `0.5`.",
+          "Replace the six scripts, and fill in their sounds from the table. Music: `Road`, then `Tension` from wave 8.",
+          "On the `Stone` prefab: **Land Sound** `StoneHit`."
+        ],
+        "tables": [
+          [
+            [
+              "Sound",
+              "When"
+            ],
+            [
+              "`Bones`",
+              "a hit"
+            ],
+            [
+              "`Crumble`",
+              "a fall"
+            ],
+            [
+              "`Bow`, `Launch`, `Frost`",
+              "a shot leaves"
+            ],
+            [
+              "`StoneHit`",
+              "a stone lands"
+            ],
+            [
+              "`Build`",
+              "a tower goes up, or grows"
+            ],
+            [
+              "`Sell`",
+              "a tower comes down"
+            ],
+            [
+              "`GateHit`, `GateBreak`",
+              "a blow; the last one"
+            ],
+            [
+              "`WaveStart`",
+              "a wave starts"
+            ],
+            [
+              "`Win`, `Lose`",
+              "the end"
+            ]
+          ]
+        ],
+        "code": [
+          {
+            "title": "Enemy.cs",
+            "file": "gg14.1.txt"
+          },
+          {
+            "title": "Tower.cs",
+            "file": "gg14.2.txt"
+          },
+          {
+            "title": "Gate.cs",
+            "file": "gg14.3.txt"
+          },
+          {
+            "title": "TowerMenu.cs",
+            "file": "gg14.4.txt"
+          },
+          {
+            "title": "GateGame.cs",
+            "file": "gg14.5.txt"
+          },
+          {
+            "title": "WaveSpawner.cs",
+            "file": "gg14.6.txt"
+          }
+        ]
+      },
+      {
+        "title": "Light, and every screen",
+        "ideas": [
+          "Shadows that aren't black make a scene look softer."
+        ],
+        "build": [
+          "Set the light from the table. Environment is in **Window → Rendering → Lighting**.",
+          "On the camera, **Physical Camera**, from the second table."
+        ],
+        "check": "Change the Game view to 4:3, then 20:9. You still see the whole battlefield.",
+        "tables": [
+          [
+            [
+              "Light",
+              "Setting",
+              "Value"
+            ],
+            [
+              "**Directional Light**",
+              "**Color**, **Intensity**",
+              "`#FFF4E0`, a warm white; `1.3`"
+            ],
+            [
+              "",
+              "**Shadow Type**",
+              "**Soft Shadows**"
+            ],
+            [
+              "**Environment Lighting** (the Lighting window)",
+              "**Source**",
+              "**Gradient**"
+            ],
+            [
+              "",
+              "**Sky Color**, **Equator Color**, **Ground Color**",
+              "`#C9E4F5`, `#A8B9C4`, `#5E6B5A`"
+            ]
+          ],
+          [
+            [
+              "Setting",
+              "Value"
+            ],
+            [
+              "**Physical Camera**",
+              "on"
+            ],
+            [
+              "**Sensor Type**, **Sensor Size**",
+              "**Custom**, `36 × 20.25`"
+            ],
+            [
+              "**Focal Length**",
+              "`34.2`"
+            ],
+            [
+              "**Gate Fit**",
+              "**Overscan**"
+            ]
+          ]
+        ]
+      },
+      {
+        "title": "Make it your own",
+        "ideas": [
+          "You know how a tower defence is built now. Pick one thing to add.",
+          "First answer: **which part of the loop does it change?** Then: which numbers, and which script?"
+        ],
+        "tables": [
+          [
+            [
+              "Idea",
+              "What it changes"
+            ],
+            [
+              "A skeleton with a shield that breaks first",
+              "What you must survive"
+            ],
+            [
+              "A tower that earns gold, and doesn't shoot",
+              "How you earn"
+            ],
+            [
+              "A second road into the castle",
+              "Where you build"
+            ],
+            [
+              "An eleventh wave of your own",
+              "How it gets harder"
+            ]
+          ]
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,75 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+
+// The game itself: the one object every piece of the battlefield can ask for
+// what it needs. It knows the bank and the gate, fills the bank as the game
+// starts, and shows messages in the middle of the screen.
+public class GateGame : MonoBehaviour
+{
+    [SerializeField] Bank bank;
+    [SerializeField] Gate gate;
+    [SerializeField] TMP_Text messageText;
+
+    Coroutine messageFade;
+
+    // Session 8 gives the game its states: start, playing, paused, won and
+    // lost. Until then, it's always being played.
+    public bool IsPlaying
+    {
+        get { return true; }
+    }
+
+    public Bank Bank
+    {
+        get { return bank; }
+    }
+
+    public Gate Gate
+    {
+        get { return gate; }
+    }
+
+    void Awake()
+    {
+        messageText.text = "";
+        bank.ResetBank();
+    }
+
+    // The spawner calls this when the last wave is cleared, and the gate
+    // when its last life goes. Session 8 makes them the Won and Lost
+    // states, each with its own panel.
+    public void Win()
+    {
+        ShowMessage("The gate held!");
+    }
+
+    public void Lose()
+    {
+        ShowMessage("The gate has fallen");
+    }
+
+    // A line in the middle of the screen, such as "Wave 3 cleared! +35 gold".
+    public void ShowMessage(string message)
+    {
+        if (messageFade != null)
+        {
+            StopCoroutine(messageFade);
+        }
+        messageFade = StartCoroutine(FadeText(message));
+    }
+
+    // Shows the text for two seconds, then fades it out over one.
+    IEnumerator FadeText(string text)
+    {
+        messageText.text = text;
+        messageText.alpha = 1f;
+        yield return new WaitForSeconds(2f);
+        for (float t = 0f; t < 1f; t += Time.deltaTime)
+        {
+            messageText.alpha = 1f - t;
+            yield return null;
+        }
+        messageText.text = "";
+    }
+}

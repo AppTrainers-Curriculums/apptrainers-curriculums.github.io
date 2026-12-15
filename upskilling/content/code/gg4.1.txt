@@ -1,0 +1,73 @@
+using UnityEngine;
+
+// A skeleton on the road, with its Animator: it rises out of the ground,
+// walks the road, and chops at the gate when it gets there. The code moves
+// it; the Animator only shows the body doing it.
+[RequireComponent(typeof(Animator))]
+public class Enemy : MonoBehaviour
+{
+    static readonly int WalkSpeedHash = Animator.StringToHash("WalkSpeed");
+    static readonly int AttackHash = Animator.StringToHash("Attack");
+
+    [SerializeField] WaypointPath path;
+    [SerializeField] float speed = 1.5f;            // units a second, on the road
+    [SerializeField] float turnSpeed = 540f;        // degrees a second
+    [SerializeField] float riseSeconds = 1.8f;      // as long as the Rise state
+    [SerializeField] float walkFactor = 1f;         // 1 is full speed: try 0.5 while it plays
+
+    Animator animator;
+    int nextPoint;
+    float startTime;
+    bool atGate;
+
+    void Awake()
+    {
+        animator = GetComponent<Animator>();
+    }
+
+    void Start()
+    {
+        nextPoint = 1;
+        startTime = Time.time;
+        transform.position = path.GetPoint(0);
+        transform.rotation = Quaternion.LookRotation(path.GetPoint(1) - path.GetPoint(0));
+    }
+
+    void Update()
+    {
+        // WalkSpeed is the Walk state's Speed Multiplier: at 0.5, its clip
+        // plays at half speed, as the skeleton walks at half speed.
+        animator.SetFloat(WalkSpeedHash, walkFactor);
+
+        if (Time.time - startTime < riseSeconds || atGate)
+        {
+            return;                     // still rising, or at the gate already
+        }
+        Walk(walkFactor);
+    }
+
+    // Walks towards the next point on the road, turning to face it. factor is
+    // 1 at full speed, 0.5 at half.
+    void Walk(float factor)
+    {
+        Vector3 target = path.GetPoint(nextPoint);
+        transform.position = Vector3.MoveTowards(transform.position, target, speed * factor * Time.deltaTime);
+
+        Vector3 toTarget = target - transform.position;
+        if (toTarget.sqrMagnitude > 0.0001f)
+        {
+            Quaternion facing = Quaternion.LookRotation(toTarget);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, turnSpeed * Time.deltaTime);
+        }
+
+        if (transform.position == target)
+        {
+            nextPoint++;
+            if (nextPoint >= path.Count)
+            {
+                atGate = true;
+                animator.SetTrigger(AttackHash);
+            }
+        }
+    }
+}

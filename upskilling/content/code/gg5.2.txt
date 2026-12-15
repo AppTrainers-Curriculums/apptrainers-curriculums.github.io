@@ -1,0 +1,21 @@
+using UnityEngine;
+
+// The game itself: the one object every piece of the battlefield can ask for
+// what it needs. For now it knows the gate. It grows a little in most
+// sessions, and in Session 8 it runs the whole game as a state machine.
+public class GateGame : MonoBehaviour
+{
+    [SerializeField] Gate gate;
+
+    // Session 8 gives the game its states: start, playing, paused, won and
+    // lost. Until then, it's always being played.
+    public bool IsPlaying
+    {
+        get { return true; }
+    }
+
+    public Gate Gate
+    {
+        get { return gate; }
+    }
+}

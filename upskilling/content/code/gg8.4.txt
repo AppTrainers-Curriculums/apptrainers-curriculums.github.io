@@ -1,0 +1,56 @@
+using UnityEngine;
+
+// A tower's shot: for now, an arrow. It flies straight at its target, and
+// follows it while it walks.
+public class Projectile : MonoBehaviour
+{
+    [SerializeField] float speed = 12f;             // units a second
+    [SerializeField] float aimHeight = 0.45f;       // a skeleton's chest, above its feet
+
+    Enemy target;
+    TowerLevel stats;
+    Vector3 end;
+
+    // mask is the Enemy layer, for Session 6's stones, which hit everything
+    // where they land. An arrow only hits its target.
+    public void Launch(Enemy aim, TowerLevel level, LayerMask mask)
+    {
+        target = aim;
+        stats = level;
+        end = AimPoint();
+    }
+
+    void Update()
+    {
+        // Follow the target while it's still walking; otherwise fly on to the
+        // last place it was.
+        if (target != null && target.IsTargetable)
+        {
+            end = AimPoint();
+        }
+        Vector3 before = transform.position;
+        transform.position = Vector3.MoveTowards(before, end, speed * Time.deltaTime);
+        if (transform.position != before)
+        {
+            transform.rotation = Quaternion.LookRotation(transform.position - before);
+        }
+        if (transform.position == end)
+        {
+            Arrive();
+        }
+    }
+
+    void Arrive()
+    {
+        if (target != null)
+        {
+            target.TakeDamage(stats.Damage);
+        }
+        Destroy(gameObject);
+    }
+
+    Vector3 AimPoint()
+    {
+        return target.transform.position + Vector3.up * aimHeight;
+    }
+}
