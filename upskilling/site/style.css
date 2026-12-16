@@ -26,3 +26,4 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 @media(max-width:760px){.front .in{grid-template-columns:1fr;gap:20px}}
 .code details{margin:0}.code summary{background:none;border-radius:0;font-size:15px}
 .map{background:var(--field);border-radius:8px;padding:16px;overflow-x:auto;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:16px 0 0}
+.give{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.give>a:last-child{margin-top:12px}.about{font-size:15px;color:#d0d5de}.about code{background:#475368}

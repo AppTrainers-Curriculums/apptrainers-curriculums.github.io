@@ -6,6 +6,8 @@ can read it: no trainer's guides and no answer keys here.
 
 - `content/*.json`: the text, a game a file. `content/code/`: the code it shows.
 - `site/`: the style and pictures, copied as they are.
+- `files/`: what students download, made by `make-files.py` from the course project's
+  `Student Files/`. Served beside each code page.
 - `build.mjs`: builds `dist/` with plain Node: `node upskilling/build.mjs`. The list of
   games is at its top.
 
