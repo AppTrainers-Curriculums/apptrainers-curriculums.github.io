@@ -4,8 +4,8 @@ Short session pages, served at `/upskilling/`. Unlisted: don't link to it from t
 sites; every page is `noindex`. There's no password, and this repo is public, so anyone
 can read it: no trainer's guides and no answer keys here.
 
-- `content/*.json`: the text, a game a file. `content/code/`: the code it shows. A game with
-  `byDay` in `build.mjs` has a page a day: `parts` are taught together, `afternoon` is the
+- `content/*.json`: the text, a game a file. `content/code/`: the code it shows. Each
+  game has a page a day: `parts` are taught together, `afternoon` is the
   list of what to do alone, and `alone` has those parts, in full, for students too. A
   script with `"given": true` is ready-made: the page tells students to copy it.
 - `site/`: the style and pictures, copied as they are.

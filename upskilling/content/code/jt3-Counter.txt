@@ -28,7 +28,7 @@ public class Counter : Station
     public Vector3 Till { get { return transform.position; } }
     public Vector3 Front { get { return queueSpots[0].position; } }
 
-    // Session 4: customers queue here, and are served.
+    // Next: customers queue here, and are served.
     public void Join(Customer customer)
     {
     }

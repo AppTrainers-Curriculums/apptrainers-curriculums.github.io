@@ -18,7 +18,7 @@ public class TitleScreen : MonoBehaviour
         // A web page can't quit itself: there's no Quit on the Web.
         quitButton.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
 
-        // Session 8: only when there's a save.
+        // Next: only when there's a save.
         continueButton.interactable = false;
         continueDetail.text = "";
     }
@@ -31,7 +31,7 @@ public class TitleScreen : MonoBehaviour
     // New Game: straight in with no save; asks first when there is one.
     public void AskNewGame()
     {
-        // Session 8: ask first when there's a save.
+        // Next: ask first when there's a save.
         StartNewGame();
     }
 

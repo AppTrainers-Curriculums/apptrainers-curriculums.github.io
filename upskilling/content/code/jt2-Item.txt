@@ -14,7 +14,7 @@ public class Item : MonoBehaviour
     public ItemInfo Info { get { return info; } }
     public int Value { get; set; }
 
-    // Jumps to its place, a little each frame. Session 9: DOTween does it in one call.
+    // Jumps to its place, a little each frame. Day 15: DOTween does it in one call.
     public void HopTo(Transform parent, Vector3 localPosition)
     {
         transform.SetParent(parent, true);
