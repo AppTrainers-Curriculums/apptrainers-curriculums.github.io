@@ -16,12 +16,15 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(HERE, 'dist');
 const read = (f) => fs.readFileSync(path.join(HERE, 'content', f), 'utf8');
 
-// The program, in teaching order. One with a `sessions` file gets its pages. `day`: its page
-// is a whole day, and its homework is for the afternoon. `settings`: no code, so its
-// students' page has the settings instead (parts marked `student`), at /<slug>/.
+// The program, in teaching order. One with a `sessions` file gets its pages. `byDay`: each
+// of its pages is a whole day, and `n` is the day's number. A day can have an `afternoon`
+// (a list of tasks) and `alone` (parts that students do by themselves, so their own page
+// shows them in full). `moved`: old page numbers, sent to the day that has them now.
+// `settings`: no code, so its students' page has the settings instead (parts marked
+// `student`), at /<slug>/.
 const GAMES = [
-  { name: 'Build a World', days: 'Day 1', day: true, settings: true, slug: 'build-a-world', sessions: 'build-a-world.json', files: 'build-a-world.unitypackage', about: 'You import it into your new project, after you make it. It has the explorer, the palms, the shells, the materials and a finished island.', what: 'The Unity Editor, a Terrain island, a hut in ProBuilder, light and post-processing. No code yet.' },
-  { name: 'Tank Arena', days: 'Days 2 to 5', slug: 'tank-arena', sessions: 'tank-arena.json', files: 'tank-arena-files.zip', about: 'Unzip it. In session 1, you copy `Sprites` and `Audio` into your project.', what: 'A 2D tank battle, seen from above: four rounds of enemies that see you and fire back.' },
+  { name: 'Build a World', days: 'Day 1', byDay: true, settings: true, slug: 'build-a-world', sessions: 'build-a-world.json', files: 'build-a-world.unitypackage', about: 'You import it into your new project, after you make it. It has the explorer, the palms, the shells, the materials and a finished island.', what: 'The Unity Editor, a Terrain island, a hut in ProBuilder, light and post-processing. No code yet.' },
+  { name: 'Tank Arena', days: 'Days 2 to 5', byDay: true, moved: { 1: 2, 6: 5 }, slug: 'tank-arena', sessions: 'tank-arena.json', files: 'tank-arena-files.zip', about: 'Unzip it. On Day 2, you copy `Sprites` and `Audio` into your project.', what: 'A 2D tank battle, seen from above: four rounds of enemies that see you and fire back.' },
   { name: 'Gate Guard', days: 'Days 6 to 10', slug: 'gate-guard', sessions: 'gate-guard.json', files: 'gate-guard-files.zip', about: 'Unzip it. In session 1, you copy `Art` and `Audio` into your project.', what: 'A 3D tower defence: skeletons march on your gate, and you build the towers.' },
   { name: 'Juice Tycoon', days: 'Days 11 to 15', slug: 'juice-tycoon', sessions: 'juice-tycoon.json', files: 'juice-tycoon-start.zip', about: 'It\'s the Unity project you start from. Unzip it, then in Unity Hub: **Add → Add project from disk**. It needs Unity 6000.6.8f1.', what: 'A juice bar on the beach, for phones: make, sell, earn, and build the next bar.' },
   { name: 'Speed and Android', days: 'Day 16', what: 'Your island again: measured, made faster, and running on a phone.' },
@@ -58,7 +61,10 @@ const download = (g, root) => {
   return `<a class="next" href="${root}${g.settings ? g.slug : `${g.slug}-code`}/${g.files}" download>Download the files (${mb < 1 ? 'under 1' : Math.round(mb)} MB)</a>`;
 };
 
-const homework = (s, g) => (!s.homework ? '' : `<section class="home"><h2>${g.day ? 'This afternoon, on your own' : 'Before next time'}</h2>${Array.isArray(s.homework) ? `<ol>${s.homework.map((x) => `<li>${md(x)}</li>`).join('')}</ol>` : `<p>${md(s.homework)}</p>`}</section>`);
+const part = (p, up, box = code) => `<section><h2>${esc(p.title)}</h2>${list('Remember', p.ideas)}${list('Build', p.build, 'ol')}${image(p, up)}${p.pre ? `<pre class="map">${esc(p.pre)}</pre>` : ''}${table(p.table)}${(p.tables || []).map(table).join('')}${(p.code || []).map(box).join('')}${p.check ? `<p class="check"><b>Check:</b> ${md(p.check)}</p>` : ''}${list('If something goes wrong', p.fix)}</section>`;
+const afternoon = (s, up, box) => (s.afternoon ? `<section class="home" id="afternoon-${s.n}"><h2>This afternoon, on your own</h2><ol>${s.afternoon.map((x) => `<li>${md(x)}</li>`).join('')}</ol></section>${(s.alone || []).map((p) => part(p, up, box)).join('')}` : '');
+const homework = (s) => (s.homework ? `<section class="home"><h2>${s.afternoon ? 'At home' : 'Before next time'}</h2><p>${md(s.homework)}</p></section>` : '');
+const unit = (g) => (g.byDay ? 'Day' : 'Session');
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.cpSync(path.join(HERE, 'site'), DIST, { recursive: true });
@@ -66,17 +72,21 @@ fs.cpSync(path.join(HERE, 'site'), DIST, { recursive: true });
 for (const g of GAMES.filter((x) => x.sessions)) {
   const sessions = JSON.parse(read(g.sessions));
   g.count = sessions.length;
-  const nav = (n) => `<nav class="tabs" aria-label="Sessions">${sessions.map((s) => `<a href="../${s.n}/"${s.n === n ? ' aria-current="page"' : ''}>${s.n}<span class="full">. ${esc(s.title)}</span></a>`).join('')}</nav>`;
-  g.list = `<ol class="sessions">${sessions.map((s) => `<li><a href="${g.slug}/${s.n}/"><b>${esc(s.title)}</b><span>${esc(s.result)}</span></a></li>`).join('')}</ol>`;
+  const nav = (n) => `<nav class="tabs" aria-label="${unit(g)}s">${sessions.map((s) => `<a href="../${s.n}/"${s.n === n ? ' aria-current="page"' : ''}>${g.byDay ? 'Day ' : ''}${s.n}<span class="full">. ${esc(s.title)}</span></a>`).join('')}</nav>`;
+  g.list = `<ol class="sessions" start="${sessions[0].n}">${sessions.map((s) => `<li><a href="${g.slug}/${s.n}/"><b>${esc(s.title)}</b><span>${esc(s.result)}</span></a></li>`).join('')}</ol>`;
   for (const s of sessions) {
     const next = sessions.find((x) => x.n === s.n + 1);
     const dir = path.join(DIST, g.slug, String(s.n));
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), page(g.day ? `${g.name}: ${g.days}` : `${s.title}: ${g.name}, session ${s.n}`, '../../', `<header><div class="in">
-<p class="crumb"><a href="../../">Upskilling</a> / ${esc(g.name)}</p><h1>${esc(s.title)}</h1><p class="goal">${g.day ? g.days : `Session ${s.n}`}. By the end: ${esc(s.result[0].toLowerCase() + s.result.slice(1))}.</p>${sessions.length > 1 ? nav(s.n) : ''}</div></header>
-<main class="in">${s.n === 1 ? `<section class="home"><h2>Before you start</h2><p>${md(g.about)}</p><p>${download(g, '../../../')}</p>${g.settings ? `<p><a href="../../../${g.slug}/">The students' page, with the same tables</a></p>` : ''}</section>` : ''}${s.parts.map((p) => `<section><h2>${esc(p.title)}</h2>${list('Remember', p.ideas)}${list('Build', p.build, 'ol')}${image(p, '../../')}${p.pre ? `<pre class="map">${esc(p.pre)}</pre>` : ''}${table(p.table)}${(p.tables || []).map(table).join('')}${(p.code || []).map(code).join('')}${p.check ? `<p class="check"><b>Check:</b> ${md(p.check)}</p>` : ''}${list('If something goes wrong', p.fix)}</section>`).join('')}
-${homework(s, g)}
-${next ? `<p><a class="next" href="../${next.n}/">Session ${next.n}: ${esc(next.title)}</a></p>` : ''}</main>`));
+    fs.writeFileSync(path.join(dir, 'index.html'), page(`${s.title}: ${sessions.length > 1 ? `${g.name}, ` : ''}${unit(g)} ${s.n}`, '../../', `<header><div class="in">
+<p class="crumb"><a href="../../">Upskilling</a> / ${esc(g.name)}</p><h1>${esc(s.title)}</h1><p class="goal">${unit(g)} ${s.n}. By the end: ${esc(s.result[0].toLowerCase() + s.result.slice(1))}.</p>${sessions.length > 1 ? nav(s.n) : ''}</div></header>
+<main class="in">${s === sessions[0] ? `<section class="home"><h2>Before you start</h2><p>${md(g.about)}</p><p>${download(g, '../../../')}</p>${g.settings ? `<p><a href="../../../${g.slug}/">The students' page, with the same tables</a></p>` : ''}</section>` : ''}${s.parts.map((p) => part(p, '../../')).join('')}
+${afternoon(s, '../../')}${homework(s)}
+${next ? `<p><a class="next" href="../${next.n}/">${unit(g)} ${next.n}: ${esc(next.title)}</a></p>` : ''}</main>`));
+  }
+  for (const [from, to] of Object.entries(g.moved || {})) {
+    fs.mkdirSync(path.join(DIST, g.slug, from), { recursive: true });
+    fs.writeFileSync(path.join(DIST, g.slug, from, 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Moved</title><meta http-equiv="refresh" content="0;url=../${to}/"><a href="../${to}/">This page is now Day ${to}</a>`);
   }
 }
 
@@ -96,10 +106,10 @@ for (const g of GAMES.filter((x) => x.sessions && !x.settings)) {
     return `<div class="code"><div><b>${esc(c.title)}</b><button data-copy>Copy</button></div>${lines > 30 ? `<details><summary>Show the code (${lines} lines)</summary>${pre}</details>` : pre}</div>`;
   };
   fs.writeFileSync(path.join(dir, 'index.html'), page(`${g.name}: the code`, '', `<header><div class="in"><h1>${esc(g.name)}: the code</h1>
-<p class="goal">In the order you build it. Copy a script, then replace everything in your file with it, unless its title says where to add it.</p>
+<p class="goal">In the order you build it. Copy a script, then replace everything in your file with it, unless its title says where to add it.${g.byDay ? ' Each day ends with what you do on your own.' : ''}</p>
 <p>${download(g, '../')}</p><p class="about">${md(g.about)}</p>
-<nav class="tabs" aria-label="Sessions">${sessions.map((s) => `<a href="#session-${s.n}">Session ${s.n}</a>`).join('')}</nav></div></header>
-<main class="in">${sessions.map((s) => `<section id="session-${s.n}"><h2>Session ${s.n}: ${esc(s.title)}</h2>${s.parts.filter((p) => p.code).map((p) => `<h3>${esc(p.title)}</h3>${p.code.map(block).join('')}`).join('')}</section>`).join('')}</main>`));
+<nav class="tabs" aria-label="Sessions">${sessions.map((s) => `<a href="#${unit(g).toLowerCase()}-${s.n}">${unit(g)} ${s.n}</a>`).join('')}</nav></div></header>
+<main class="in">${sessions.map((s) => `<section id="${unit(g).toLowerCase()}-${s.n}"><h2>${unit(g)} ${s.n}: ${esc(s.title)}</h2>${s.parts.filter((p) => p.code).map((p) => `<h3>${esc(p.title)}</h3>${p.code.map(block).join('')}`).join('')}</section>${afternoon(s, '', block)}${g.byDay ? homework(s) : ''}`).join('')}</main>`));
 }
 
 // The students' settings page, for a day with no code: the tables, and the afternoon's work.
@@ -112,11 +122,11 @@ for (const g of GAMES.filter((x) => x.settings)) {
   fs.writeFileSync(path.join(dir, 'index.html'), page(g.name, '', `<header><div class="in"><h1>${esc(g.name)}</h1>
 <p class="goal">Today you make a small island that a classmate can explore. Your trainer shows each step; the numbers are here.</p>
 <p>${download(g, '../')}</p><p class="about">${md(g.about)}</p></div></header>
-<main class="in">${s.parts.filter((p) => p.student).map((p) => `<section><h2>${esc(p.title)}</h2>${image(p, '')}${(p.tables || []).map(table).join('')}</section>`).join('')}${homework(s, g)}</main>`));
+<main class="in">${s.parts.filter((p) => p.student).map((p) => `<section><h2>${esc(p.title)}</h2>${image(p, '')}${(p.tables || []).map(table).join('')}</section>`).join('')}${afternoon(s, '')}${homework(s)}</main>`));
 }
 
 fs.writeFileSync(path.join(DIST, 'index.html'), page('Unity upskilling', '', `<header class="front"><div class="in"><div><h1>From programmer to Unity developer</h1>
 <p class="goal">You already know how to code. In 24 days you build a world and three games, take one online, and make a game of your own.</p><a class="next" href="build-a-world/1/">Start with Day 1</a></div><img src="build-a-world.jpg" alt="Day 1's island from above: a hill with a tower, a hut, and palms on the beach"></div></header>
-<main class="in">${GAMES.map((g) => `<section${g.sessions ? '' : ' class="soon"'}><h2>${g.days}: ${esc(g.name)}</h2><p>${esc(g.what)}${g.day ? '' : g.sessions ? ` ${g.count} sessions, still cut for 3 hours each.` : ' <span>Pages coming later.</span>'}</p>${g.list || ''}${g.files ? `<p class="give">${download(g, '../')} <a href="../${g.settings ? g.slug : `${g.slug}-code`}/">The ${g.settings ? '' : 'code '}page to give students</a></p>` : ''}</section>`).join('')}
+<main class="in">${GAMES.map((g) => `<section${g.sessions ? '' : ' class="soon"'}><h2>${g.days}: ${esc(g.name)}</h2><p>${esc(g.what)}${g.byDay ? '' : g.sessions ? ` ${g.count} sessions, still cut for 3 hours each.` : ' <span>Pages coming later.</span>'}</p>${g.list || ''}${g.files ? `<p class="give">${download(g, '../')} <a href="../${g.settings ? g.slug : `${g.slug}-code`}/">The ${g.settings ? '' : 'code '}page to give students</a></p>` : ''}</section>`).join('')}
 <section class="soon"><h2>Days 22 to 24: Your own game</h2><p>The capstone: your idea, from a plan to a finished game and a presentation.</p></section></main>`));
 console.log(`upskilling: ${fs.readdirSync(DIST, { recursive: true }).filter((f) => f.endsWith('.html')).length} pages`);
