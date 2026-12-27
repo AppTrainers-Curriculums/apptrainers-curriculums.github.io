@@ -26,4 +26,5 @@ for name, (source, top) in FOLDERS.items():
                 info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
                 z.writestr(info, content)
 shutil.copyfile(os.path.join(FROM, 'Upskilling - Juice Tycoon', 'Juice Tycoon - Start.zip'), os.path.join(OUT, 'juice-tycoon-start.zip'))
+shutil.copyfile(os.path.join(FROM, 'Upskilling - Build a World', 'build-a-world.unitypackage'), os.path.join(OUT, 'build-a-world.unitypackage'))
 for f in sorted(os.listdir(OUT)): print(f, round(os.path.getsize(os.path.join(OUT, f)) / 1e6, 1), 'MB')

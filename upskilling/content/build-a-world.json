@@ -1,0 +1,448 @@
+[
+ {
+  "n": 1,
+  "title": "Build a World",
+  "result": "A small island, made by you, that a classmate can explore",
+  "homework": [
+   "**A landmark on the hill** that can be seen from the beach: a tower, a lighthouse, a giant statue. Your own design, in ProBuilder.",
+   "**Hide the other four shells.** Put each one near something you can see from far away.",
+   "**Swap seats.** A classmate has 5 minutes to find all five, without help. Watch, and don't talk. Where did they get lost?",
+   "**Fix one thing** they got lost on.",
+   "**Show your island** to the group, in one minute. Then save the scene, and copy the project somewhere safe: you need it again on Day 16."
+  ],
+  "parts": [
+   {
+    "title": "How an island works",
+    "ideas": [
+     "An island is open, so the player always asks: **where do I go?**",
+     "The answer is a **landmark**: something tall or bright that you can see from far away.",
+     "The loop: **see a landmark → walk to it → find a shell → see the next one**."
+    ],
+    "build": [
+     "On the trainer's screen, someone plays `Finished Island` and finds one shell. The keys are in the table.",
+     "Draw the loop together. Which two landmarks can you see from the beach? Why is the tower on the hill?"
+    ],
+    "tables": [
+     [
+      [
+       "Key",
+       "Does"
+      ],
+      [
+       "**W A S D**",
+       "walk"
+      ],
+      [
+       "**Shift**",
+       "run"
+      ],
+      [
+       "**Space**",
+       "jump"
+      ],
+      [
+       "the mouse",
+       "look around"
+      ],
+      [
+       "**Esc**",
+       "gives the mouse back"
+      ]
+     ]
+    ],
+    "student": 1
+   },
+   {
+    "title": "The project and the Editor",
+    "ideas": [
+     "Everything in a scene is a **GameObject**. What it can do comes from its **components**.",
+     "Every GameObject has a **Transform**: its position, rotation and scale. 1 unit is 1 metre.",
+     "A **child** moves with its parent, and its position is measured from the parent.",
+     "What you change in Play mode is lost when you stop."
+    ],
+    "build": [
+     "In Unity Hub, a new **Universal 3D** project named `Build a World`, with Unity 6000.6.8f1.",
+     "**File → New Scene → Basic (URP)**, saved as `Assets/Scenes/My Island`.",
+     "**Assets → Import Package → Custom Package…**, choose `build-a-world.unitypackage`, then **Import**.",
+     "**Window → Package Management → Package Manager → Unity Registry → ProBuilder → Install**.",
+     "Find the five windows: **Hierarchy**, **Scene**, **Game**, **Inspector** and **Project**.",
+     "**GameObject → 3D Object → Cube**. Fly to it, move it, turn it and rename it. Make a second cube its child, and move the parent. Delete both."
+    ],
+    "tables": [
+     [
+      [
+       "In the Scene view",
+       "Do"
+      ],
+      [
+       "fly",
+       "hold the right mouse button, with **W A S D**"
+      ],
+      [
+       "go to the selected object",
+       "**F**"
+      ],
+      [
+       "move, rotate, scale",
+       "**W**, **E**, **R**"
+      ],
+      [
+       "undo",
+       "**Ctrl + Z**, or **Cmd + Z** on a Mac"
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "Everyone can fly to an object, move it, turn it and rename it.",
+    "fix": [
+     "Everything from the package is pink: the project isn't **Universal 3D**. Make a new one."
+    ]
+   },
+   {
+    "title": "The land",
+    "image": [
+     "build-a-world.jpg",
+     "The finished island from above: a hill with a tower, a hut, a palm grove, and a beach all around"
+    ],
+    "ideas": [
+     "A **Terrain** is one big ground that you paint: its height, its textures and its trees.",
+     "The sea is at height 0. The Terrain starts 6 metres lower, so there's a seabed.",
+     "Big shapes first, details last."
+    ],
+    "build": [
+     "**GameObject → 3D Object → Terrain**. Set its size in **Terrain Settings** (the cog in the Inspector), and its **Position**, from the table.",
+     "Drag `Prefabs/Sea` into the scene, at `(0, 0, 0)`. Now everything is under water.",
+     "**Paint Terrain** (the brush) → **Set Height**: paint the land, about 120 metres across. Leave sea on every side.",
+     "**Smooth Height**, all around the edge: the cliffs become a beach.",
+     "**Raise or Lower Terrain**: a hill in one corner of the island. Hold **Shift** to lower.",
+     "**Set Height** again, with a **Height** of `12`, to flatten the hill's top. Smooth one side, so that people can walk up."
+    ],
+    "tables": [
+     [
+      [
+       "Terrain setting",
+       "Value"
+      ],
+      [
+       "**Terrain Width**",
+       "`200`"
+      ],
+      [
+       "**Terrain Length**",
+       "`200`"
+      ],
+      [
+       "**Terrain Height**",
+       "`40`"
+      ],
+      [
+       "**Position**",
+       "`(-100, -6, -100)`"
+      ]
+     ],
+     [
+      [
+       "Brush, to start with",
+       "Brush Size",
+       "Opacity",
+       "And"
+      ],
+      [
+       "**Set Height**",
+       "60",
+       "100",
+       "**Space** `World`, **Height** `2`"
+      ],
+      [
+       "**Smooth Height**",
+       "40",
+       "100",
+       ""
+      ],
+      [
+       "**Raise or Lower Terrain**",
+       "50",
+       "20",
+       ""
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "From above: one island, with sea on every side, a beach, and a hill with a flat top.",
+    "fix": [
+     "The island is huge, or the hill is a needle: the size wasn't set. Set it before painting.",
+     "The brush does nothing: click the Terrain in the **Hierarchy** first, and paint in the **Scene** view.",
+     "**Set Height** makes a hole: **Space** isn't `World`."
+    ]
+   },
+   {
+    "title": "Sand, grass and palms",
+    "ideas": [
+     "The first texture you add covers everything. You paint the others over it.",
+     "Trees are painted too, so hundreds of palms take a minute."
+    ],
+    "build": [
+     "**Paint Texture → Edit Terrain Layers… → Add Layer…**: first `Sand`, then `Grass`, then `Rocky`.",
+     "Paint `Grass` over the middle, and leave the beach as sand. Paint `Rocky` on the steep sides.",
+     "**Paint Trees** (the tree) **→ Edit Trees… → Add Tree**: one for every prefab in `Prefabs/Nature`.",
+     "Paint one thick grove of palms, then a few alone on the beach. Add bushes and rocks.",
+     "Keep a flat, empty place for the hut, near the middle, and a clear way from the beach to it."
+    ],
+    "tables": [
+     [
+      [
+       "Brush, to start with",
+       "Brush Size",
+       "And"
+      ],
+      [
+       "**Paint Texture**",
+       "20",
+       "**Opacity** 100"
+      ],
+      [
+       "**Paint Trees**, a grove",
+       "25",
+       "**Tree Density** 30"
+      ],
+      [
+       "**Paint Trees**, a few",
+       "10",
+       "**Tree Density** 5"
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "There's a grove, a beach, and an empty place for the hut.",
+    "fix": [
+     "Too many trees: hold **Shift** and paint, to erase them.",
+     "Don't use **Mass Place Trees**: most of them land in the sea."
+    ]
+   },
+   {
+    "title": "Walk on it",
+    "ideas": [
+     "The Explorer is a **prefab**: an object made once, ready to use anywhere."
+    ],
+    "build": [
+     "Delete `Main Camera`: the Explorer brings its own.",
+     "Drag `Prefabs/Explorer` onto the beach, and press Play.",
+     "While you play, change **Run Speed** to `20`. Stop. It's `7` again: that's what \"lost in Play mode\" means.",
+     "Save the scene. Save after every part."
+    ],
+    "check": "Everyone is walking on their own island.",
+    "fix": [
+     "\"The Explorer starts in deep water\": move it onto the land.",
+     "\"There are 2 audio listeners\": `Main Camera` is still there.",
+     "The hill is too steep to climb: smooth that side."
+    ]
+   },
+   {
+    "title": "The hut",
+    "image": [
+     "build-a-world-hut.jpg",
+     "The hut: white walls, a doorway with three steps, a window and a red roof"
+    ],
+    "ideas": [
+     "**ProBuilder** makes simple shapes, sized in metres. It's how a level is tried out before the artists make it.",
+     "The parts are children of one empty object, so the hut moves as one thing.",
+     "A hut you can enter gives people a reason to walk to it."
+    ],
+    "build": [
+     "**GameObject → Create Empty**, named `Hut`, on the flat place. Its **Position** Y is the land's height: `2`.",
+     "**GameObject → ProBuilder → Cube**. Name it `Floor`, and drag it onto `Hut` in the Hierarchy.",
+     "In its **ProBuilder Shape** component, set **Size**, then set the Transform's **Position**, from the table.",
+     "Do the same for every row. The door, the steps and the roof have one more setting each.",
+     "Drag the materials from `Materials` onto the parts: `Plaster`, `Stone` and `Roof`.",
+     "Press Play, and walk in through the door.",
+     "Drag `Hut` from the Hierarchy into the Project window: now it's a prefab of your own."
+    ],
+    "tables": [
+     [
+      [
+       "Part",
+       "Shape",
+       "Size",
+       "Position"
+      ],
+      [
+       "`Floor`",
+       "Cube",
+       "`(7, 0.5, 6)`",
+       "`(0, 0.25, 0)`"
+      ],
+      [
+       "`Front Wall`",
+       "Door",
+       "`(6, 3, 0.3)`",
+       "`(0, 2, -2.35)`"
+      ],
+      [
+       "`Back Wall`",
+       "Cube",
+       "`(6, 3, 0.3)`",
+       "`(0, 2, 2.35)`"
+      ],
+      [
+       "`Left Wall`",
+       "Cube",
+       "`(0.3, 3, 4.4)`",
+       "`(-2.85, 2, 0)`"
+      ],
+      [
+       "`Steps`",
+       "Stair",
+       "`(2, 0.5, 1.2)`",
+       "`(0, 0.25, -3.6)`"
+      ],
+      [
+       "`Roof`",
+       "Prism",
+       "`(6.6, 1.8, 7.4)`",
+       "`(0, 4.4, 0)`"
+      ]
+     ],
+     [
+      [
+       "The right wall, with its window",
+       "Shape",
+       "Size",
+       "Position"
+      ],
+      [
+       "`Right Wall Front`",
+       "Cube",
+       "`(0.3, 3, 1.2)`",
+       "`(2.85, 2, -1.6)`"
+      ],
+      [
+       "`Right Wall Back`",
+       "Cube",
+       "`(0.3, 3, 1.2)`",
+       "`(2.85, 2, 1.6)`"
+      ],
+      [
+       "`Under the Window`",
+       "Cube",
+       "`(0.3, 1, 2)`",
+       "`(2.85, 1, 0)`"
+      ],
+      [
+       "`Over the Window`",
+       "Cube",
+       "`(0.3, 0.8, 2)`",
+       "`(2.85, 3.1, 0)`"
+      ]
+     ],
+     [
+      [
+       "One more setting",
+       "Value"
+      ],
+      [
+       "`Front Wall`, **Door Settings**",
+       "**Pediment Height** `0.9`, **Side Width** `2.2`"
+      ],
+      [
+       "`Steps`, **Stairs Settings**",
+       "**Steps Generation** `Count`, **Steps Count** `3`"
+      ],
+      [
+       "`Roof`, Transform",
+       "**Rotation** `(0, 90, 0)`"
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "You can walk up the steps, through the door, and look out of the window.",
+    "fix": [
+     "A part is far away: drag it onto `Hut` first, then type its **Position**.",
+     "No **Size**: open **Shape Properties** in the **ProBuilder Shape** component.",
+     "**Size** is grey: a corner was moved by hand. Press **Reset Shape**.",
+     "Late? Make the right wall from one cube, like the left one, and cut the window this afternoon. Without steps, you can still jump in."
+    ]
+   },
+   {
+    "title": "Light and look",
+    "ideas": [
+     "Light says what time it is, and where to look. A low sun makes long shadows.",
+     "**Post-processing** changes the finished picture, like a photo filter. A **Volume** holds its settings."
+    ],
+    "build": [
+     "**Directional Light**: **Rotation** `(30, -40, 0)`, for late afternoon. Turn it by hand first, and watch the shadows.",
+     "**Window → Rendering → Lighting → Environment**: set the sky and the fog from the table.",
+     "**GameObject → Volume → Global Volume**. Next to **Profile**, click **New**.",
+     "**Add Override → Post-processing**, once for each row in the second table. Tick a setting before you change it.",
+     "Untick the Volume, then tick it again: before and after."
+    ],
+    "tables": [
+     [
+      [
+       "Lighting, Environment",
+       "Value"
+      ],
+      [
+       "**Skybox Material**",
+       "`Island Sky`"
+      ],
+      [
+       "**Fog**",
+       "ticked"
+      ],
+      [
+       "**Color**",
+       "`#BFE0EE`"
+      ],
+      [
+       "**Mode**",
+       "**Linear**, **Start** `90`, **End** `700`"
+      ]
+     ],
+     [
+      [
+       "Override",
+       "Setting",
+       "Value"
+      ],
+      [
+       "**Tonemapping**",
+       "**Mode**",
+       "**Neutral**"
+      ],
+      [
+       "**Bloom**",
+       "**Threshold**, **Intensity**",
+       "`1`, `0.5`"
+      ],
+      [
+       "**Color Adjustments**",
+       "**Post Exposure**, **Contrast**, **Saturation**",
+       "`0.25`, `12`, `14`"
+      ],
+      [
+       "**Vignette**",
+       "**Intensity**",
+       "`0.22`"
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "The sea fades into the sky, and the colours are stronger.",
+    "fix": [
+     "Nothing changes when you edit an override: the box on the left of that setting isn't ticked."
+    ]
+   },
+   {
+    "title": "The first shell",
+    "ideas": [
+     "Small things to collect give people a reason to look behind the next hill."
+    ],
+    "build": [
+     "Drag `Prefabs/Shell Counter` into the scene.",
+     "Drag `Prefabs/Shell` onto the way from the beach to the hut, in plain sight. Press Play, and pick it up."
+    ],
+    "check": "With one shell, the counter goes from \"Shells: 0 / 1\" to \"You found them all!\". It counts the shells in the scene by itself, so this afternoon it says 5."
+   }
+  ]
+ }
+]

@@ -12,6 +12,7 @@ can read it: no trainer's guides and no answer keys here.
   games is at its top.
 
 It also builds the students' code pages (`dist-code/`), from the same code files: Tank
-Arena's is at `/tank-arena-code/`. They never link to `/upskilling/`.
+Arena's is at `/tank-arena-code/`. A day with no code (`settings` in `build.mjs`) has a page
+of its settings instead: Day 1's is at `/build-a-world/`. They never link to `/upskilling/`.
 
 Pushing to `main` deploys it with the other sites.
