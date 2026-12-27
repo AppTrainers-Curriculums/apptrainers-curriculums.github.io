@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// A tower on a plot. For now it only stands there, and says so: Session 5
+// A tower on a plot. For now it only stands there, and says so: Day 9
 // teaches it to shoot.
 public class Tower : MonoBehaviour
 {
@@ -13,7 +13,7 @@ public class Tower : MonoBehaviour
     }
 
     // The plot calls this as soon as it makes the tower. The tower doesn't
-    // need the game or the shots yet; it will in Session 5.
+    // need the game or the shots yet; it will on Day 9.
     public void Build(GateGame owner, Transform shots)
     {
         Debug.Log($"{title} built");

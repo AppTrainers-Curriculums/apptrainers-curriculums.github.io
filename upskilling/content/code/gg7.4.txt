@@ -8,7 +8,7 @@ public class GateGame : MonoBehaviour
     [SerializeField] Bank bank;
     [SerializeField] Gate gate;
 
-    // Session 8 gives the game its states: start, playing, paused, won and
+    // Day 10 gives the game its states: start, playing, paused, won and
     // lost. Until then, it's always being played.
     public bool IsPlaying
     {
@@ -30,7 +30,7 @@ public class GateGame : MonoBehaviour
         bank.ResetBank();
     }
 
-    // The gate calls this when its last life goes. Session 8 makes it the
+    // The gate calls this when its last life goes. Day 10 makes it the
     // Lost state, with its own panel.
     public void Lose()
     {

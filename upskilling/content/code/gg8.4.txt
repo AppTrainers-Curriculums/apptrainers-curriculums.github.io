@@ -11,7 +11,7 @@ public class Projectile : MonoBehaviour
     TowerLevel stats;
     Vector3 end;
 
-    // mask is the Enemy layer, for Session 6's stones, which hit everything
+    // mask is the Enemy layer, for the Catapult's stones, which hit everything
     // where they land. An arrow only hits its target.
     public void Launch(Enemy aim, TowerLevel level, LayerMask mask)
     {

@@ -63,7 +63,7 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        // A test, until the towers shoot in Session 5: H hits every skeleton.
+        // A test, until the towers shoot on Day 9: H hits every skeleton.
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.hKey.wasPressedThisFrame)
         {
@@ -176,7 +176,7 @@ public class Enemy : MonoBehaviour
     {
         if (killedByTower)
         {
-            Debug.Log($"+{bounty} gold");       // Session 4 puts it in the bank
+            Debug.Log($"+{bounty} gold");       // Day 8 puts it in the bank
         }
         Destroy(gameObject);
     }

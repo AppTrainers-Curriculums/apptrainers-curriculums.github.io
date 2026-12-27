@@ -6,7 +6,7 @@ using UnityEngine.UI;
 // turns the plot's place in the world into a place on the screen. A tower
 // the player can't afford has its button's interactable switched off, so it
 // shows its Disabled picture. For now it builds one tower, the Arrow tower:
-// Session 6 adds the Catapult and the Frost tower.
+// The next version adds the Catapult and the Frost tower.
 public class BuildMenu : MonoBehaviour
 {
     [SerializeField] Bank bank;

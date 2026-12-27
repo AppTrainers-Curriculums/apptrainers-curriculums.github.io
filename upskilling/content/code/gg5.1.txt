@@ -2,7 +2,7 @@ using UnityEngine;
 
 // The castle gate. Every skeleton that reaches it hits it, and the doors
 // shudder: the Hit trigger. For now the Console counts the lives it costs;
-// Session 4 takes them from the bank.
+// Day 8 takes them from the bank.
 public class Gate : MonoBehaviour
 {
     static readonly int HitHash = Animator.StringToHash("Hit");

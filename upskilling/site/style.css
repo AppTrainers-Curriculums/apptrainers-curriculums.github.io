@@ -28,3 +28,4 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;p
 .map{background:var(--field);border-radius:8px;padding:16px;overflow-x:auto;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:16px 0 0}
 .give{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}.give>a:last-child{margin-top:12px}.about{font-size:15px;color:#d0d5de}.about code{background:#475368}
 .pic{width:100%;border-radius:10px;display:block;margin-top:18px}
+.given{margin-inline-start:10px;padding:2px 10px;border-radius:20px;background:var(--red);color:light-dark(#fff,#1d2029);font:600 13px Inter,sans-serif;white-space:nowrap}

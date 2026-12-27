@@ -13,7 +13,7 @@ public class GateGame : MonoBehaviour
 
     Coroutine messageFade;
 
-    // Session 8 gives the game its states: start, playing, paused, won and
+    // The last version gives the game its states: start, playing, paused, won and
     // lost. Until then, it's always being played.
     public bool IsPlaying
     {
@@ -37,7 +37,7 @@ public class GateGame : MonoBehaviour
     }
 
     // The spawner calls this when the last wave is cleared, and the gate
-    // when its last life goes. Session 8 makes them the Won and Lost
+    // when its last life goes. The last version makes them the Won and Lost
     // states, each with its own panel.
     public void Win()
     {

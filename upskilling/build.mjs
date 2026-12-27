@@ -20,12 +20,13 @@ const read = (f) => fs.readFileSync(path.join(HERE, 'content', f), 'utf8');
 // of its pages is a whole day, and `n` is the day's number. A day can have an `afternoon`
 // (a list of tasks) and `alone` (parts that students do by themselves, so their own page
 // shows them in full). `moved`: old page numbers, sent to the day that has them now.
+// A script with `given` in the JSON is ready-made: students copy it, and don't type it.
 // `settings`: no code, so its students' page has the settings instead (parts marked
 // `student`), at /<slug>/.
 const GAMES = [
   { name: 'Build a World', days: 'Day 1', byDay: true, settings: true, slug: 'build-a-world', sessions: 'build-a-world.json', files: 'build-a-world.unitypackage', about: 'You import it into your new project, after you make it. It has the explorer, the palms, the shells, the materials and a finished island.', what: 'The Unity Editor, a Terrain island, a hut in ProBuilder, light and post-processing. No code yet.' },
   { name: 'Tank Arena', days: 'Days 2 to 5', byDay: true, moved: { 1: 2, 6: 5 }, slug: 'tank-arena', sessions: 'tank-arena.json', files: 'tank-arena-files.zip', about: 'Unzip it. On Day 2, you copy `Sprites` and `Audio` into your project.', what: 'A 2D tank battle, seen from above: four rounds of enemies that see you and fire back.' },
-  { name: 'Gate Guard', days: 'Days 6 to 10', slug: 'gate-guard', sessions: 'gate-guard.json', files: 'gate-guard-files.zip', about: 'Unzip it. In session 1, you copy `Art` and `Audio` into your project.', what: 'A 3D tower defence: skeletons march on your gate, and you build the towers.' },
+  { name: 'Gate Guard', days: 'Days 6 to 10', byDay: true, moved: { 1: 6, 2: 7, 3: 7, 4: 8, 5: 9 }, slug: 'gate-guard', sessions: 'gate-guard.json', files: 'gate-guard-files.zip', about: 'Unzip it. On Day 6, you copy `Art` and `Audio` into your project.', what: 'A 3D tower defence: skeletons march on your gate, and you build the towers.' },
   { name: 'Juice Tycoon', days: 'Days 11 to 15', slug: 'juice-tycoon', sessions: 'juice-tycoon.json', files: 'juice-tycoon-start.zip', about: 'It\'s the Unity project you start from. Unzip it, then in Unity Hub: **Add → Add project from disk**. It needs Unity 6000.6.8f1.', what: 'A juice bar on the beach, for phones: make, sell, earn, and build the next bar.' },
   { name: 'Speed and Android', days: 'Day 16', what: 'Your island again: measured, made faster, and running on a phone.' },
   { name: 'Online Services', days: 'Day 17', what: 'Player accounts, online saves and leaderboards, with PlayFab.' },
@@ -48,11 +49,12 @@ const page = (title, up, body) => `<!doctype html>
 
 const image = (p, up) => (p.image ? `<img class="pic" src="${up}${p.image[0]}" alt="${esc(p.image[1])}">` : '');
 const list = (title, items, tag = 'ul') => (items?.length ? `<h3>${title}</h3><${tag}>${items.map((x) => `<li>${md(x)}</li>`).join('')}</${tag}>` : '');
-const table = (t) => (t ? `<div class="scroll"><table><tr>${t[0].map((c) => `<th>${esc(c)}</th>`).join('')}</tr>${t.slice(1).map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : '');
+const table = (t) => (t ? `<div class="scroll"><table><tr>${t[0].map((c) => `<th>${md(c)}</th>`).join('')}</tr>${t.slice(1).map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : '');
+const name = (c) => `${esc(c.title)}${c.given ? '<span class="given">ready-made: copy it</span>' : ''}`;
 const code = (c) => {
   const text = read(`code/${c.file}`).trimEnd();
-  const box = `<div class="code"><div><b>${esc(c.title)}</b><button data-copy>Copy</button></div><pre>${colour(text)}</pre></div>`;
-  return text.split('\n').length > 30 ? `<details><summary>${esc(c.title)}</summary>${box}</details>` : box;
+  const box = `<div class="code"><div><b>${name(c)}</b><button data-copy>Copy</button></div><pre>${colour(text)}</pre></div>`;
+  return text.split('\n').length > 30 ? `<details><summary>${name(c)}</summary>${box}</details>` : box;
 };
 
 // A game's files are served beside its code page: `root` is the way back to the site's root.
@@ -103,7 +105,7 @@ for (const g of GAMES.filter((x) => x.sessions && !x.settings)) {
     const text = read(`code/${c.file}`).trimEnd();
     const lines = text.split('\n').length;
     const pre = `<pre>${colour(text)}</pre>`;
-    return `<div class="code"><div><b>${esc(c.title)}</b><button data-copy>Copy</button></div>${lines > 30 ? `<details><summary>Show the code (${lines} lines)</summary>${pre}</details>` : pre}</div>`;
+    return `<div class="code"><div><b>${name(c)}</b><button data-copy>Copy</button></div>${lines > 30 ? `<details><summary>Show the code (${lines} lines)</summary>${pre}</details>` : pre}</div>`;
   };
   fs.writeFileSync(path.join(dir, 'index.html'), page(`${g.name}: the code`, '', `<header><div class="in"><h1>${esc(g.name)}: the code</h1>
 <p class="goal">In the order you build it. Copy a script, then replace everything in your file with it, unless its title says where to add it.${g.byDay ? ' Each day ends with what you do on your own.' : ''}</p>

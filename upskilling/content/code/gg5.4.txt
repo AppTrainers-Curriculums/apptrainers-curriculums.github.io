@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 // Sends skeletons up the road from the ruins. For now it sends one every few
-// seconds, for ever, taking the kinds in turn. Session 7 turns it into ten
+// seconds, for ever, taking the kinds in turn. Day 10 turns it into ten
 // waves.
 public class WaveSpawner : MonoBehaviour
 {
