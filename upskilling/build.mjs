@@ -22,13 +22,14 @@ const read = (f) => fs.readFileSync(path.join(HERE, 'content', f), 'utf8');
 // shows them in full). `moved`: old page numbers, sent to the day that has them now.
 // A script with `given` in the JSON is ready-made: students copy it, and don't type it.
 // `settings`: no code, so its students' page has the settings instead (parts marked
-// `student`), at /<slug>/.
+// `student`; `studentTables`: only that many of the part's tables), at /<slug>/, under `goal`.
+// A table cell that is just `_` is a box to type in. The browser remembers what's typed.
 const GAMES = [
-  { name: 'Build a World', days: 'Day 1', settings: true, slug: 'build-a-world', sessions: 'build-a-world.json', files: 'build-a-world.unitypackage', about: 'You import it into your new project, after you make it. It has the explorer, the palms, the shells, the materials and a finished island.', what: 'The Unity Editor, a Terrain island, a hut in ProBuilder, light and post-processing. No code yet.' },
+  { name: 'Build a World', days: 'Day 1', settings: true, slug: 'build-a-world', goal: 'Today you make a small island that a classmate can explore. Your trainer shows each step; the numbers are here.', sessions: 'build-a-world.json', files: 'build-a-world.unitypackage', about: 'You import it into your new project, after you make it. It has the explorer, the palms, the shells, the materials and a finished island.', what: 'The Unity Editor, a Terrain island, a hut in ProBuilder, light and post-processing. No code yet.' },
   { name: 'Tank Arena', days: 'Days 2 to 5', moved: { 1: 2, 6: 5 }, slug: 'tank-arena', sessions: 'tank-arena.json', files: 'tank-arena-files.zip', about: 'Unzip it. On Day 2, you copy `Sprites` and `Audio` into your project.', what: 'A 2D tank battle, seen from above: four rounds of enemies that see you and fire back.' },
   { name: 'Gate Guard', days: 'Days 6 to 10', moved: { 1: 6, 2: 7, 3: 7, 4: 8, 5: 9 }, slug: 'gate-guard', sessions: 'gate-guard.json', files: 'gate-guard-files.zip', about: 'Unzip it. On Day 6, you copy `Art` and `Audio` into your project.', what: 'A 3D tower defence: skeletons march on your gate, and you build the towers.' },
   { name: 'Juice Tycoon', days: 'Days 11 to 15', moved: { 1: 11, 2: 11, 3: 11, 4: 12, 5: 13, 6: 13, 7: 14, 8: 14, 9: 15, 10: 15 }, slug: 'juice-tycoon', sessions: 'juice-tycoon.json', files: 'juice-tycoon-start.zip', about: 'It\'s the Unity project you start from. Unzip it, then in Unity Hub: **Add → Add project from disk**. It needs Unity 6000.6.8f1.', what: 'A juice bar on the beach, for phones: make, sell, earn, and build the next bar.' },
-  { name: 'Speed and Android', days: 'Day 16', what: 'Your island again: measured, made faster, and running on a phone.' },
+  { name: 'Speed and Android', days: 'Day 16', settings: true, slug: 'speed-and-android', sessions: 'speed-and-android.json', files: 'busy-island.unitypackage', goal: 'Today you measure a slow island, make it faster, and put your own Juice Tycoon on a phone. Your trainer shows each step; the settings are here.', about: 'You import it into your Day 1 project, or into a new **Universal 3D** project. You also need your own Juice Tycoon from Day 15.', what: 'A slow island, measured and made faster with baked light, LOD and occlusion culling. Then Juice Tycoon on an Android phone.' },
   { name: 'Online Services', days: 'Day 17', what: 'Player accounts, online saves and leaderboards, with PlayFab.' },
   { name: 'Multiplayer', days: 'Days 18 and 19', what: 'Two players in one game, with Netcode for GameObjects.' },
   { name: 'XR', days: 'Day 20', what: 'Virtual and mixed reality.' },
@@ -44,12 +45,13 @@ const colour = (code) => esc(code).replace(new RegExp(`(//[^\\n]*)|(\\$?&quot;.*
 const page = (title, up, body) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>${esc(title)}</title><link rel="stylesheet" href="${up}style.css"></head><body>${body}
-<script>document.addEventListener('click',async(e)=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.closest('.code').querySelector('pre').textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}catch{b.textContent='Select it to copy'}})</script>
+<script>document.addEventListener('click',async(e)=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.closest('.code').querySelector('pre').textContent);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}catch{b.textContent='Select it to copy'}})</script>${body.includes('<input') ? `<script>document.querySelectorAll('input[data-n]').forEach((i)=>{const k=location.pathname+i.dataset.n;try{i.value=localStorage.getItem(k)||'';i.addEventListener('input',()=>localStorage.setItem(k,i.value))}catch{}})</script>` : ''}
 </body></html>`;
 
-const image = (p, up) => (p.image ? `<img class="pic" src="${up}${p.image[0]}" alt="${esc(p.image[1])}">` : '');
+const image = (p, up) => (p.image ? `<img class="pic" src="${up}${p.image[0]}" alt="${esc(p.image[1])}">${p.image[2] ? `<p class="cap">${md(p.image[1])}</p>` : ''}` : '');
 const list = (title, items, tag = 'ul') => (items?.length ? `<h3>${title}</h3><${tag}>${items.map((x) => `<li>${md(x)}</li>`).join('')}</${tag}>` : '');
-const table = (t) => (t ? `<div class="scroll"><table><tr>${t[0].map((c) => `<th>${md(c)}</th>`).join('')}</tr>${t.slice(1).map((r) => `<tr>${r.map((c) => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table></div>` : '');
+const cell = (t, r, x) => (t[r][x] === '_' ? `<input data-n="${r}-${x}" inputmode="decimal" autocomplete="off" aria-label="${esc(`${t[r][0]}: ${t[0][x]}`)}">` : md(t[r][x]));
+const table = (t) => (t ? `<div class="scroll"><table><tr>${t[0].map((c) => `<th>${md(c)}</th>`).join('')}</tr>${t.slice(1).map((r, i) => `<tr>${r.map((c, x) => `<td>${cell(t, i + 1, x)}</td>`).join('')}</tr>`).join('')}</table></div>` : '');
 const name = (c) => `${esc(c.title)}${c.given ? '<span class="given">ready-made: copy it</span>' : ''}`;
 const code = (c) => {
   const text = read(`code/${c.file}`).trimEnd();
@@ -120,9 +122,9 @@ for (const g of GAMES.filter((x) => x.settings)) {
   for (const f of ['style.css', ...s.parts.filter((p) => p.student && p.image).map((p) => p.image[0])]) fs.copyFileSync(path.join(HERE, 'site', f), path.join(dir, f));
   fs.copyFileSync(path.join(HERE, 'files', g.files), path.join(dir, g.files));
   fs.writeFileSync(path.join(dir, 'index.html'), page(g.name, '', `<header><div class="in"><h1>${esc(g.name)}</h1>
-<p class="goal">Today you make a small island that a classmate can explore. Your trainer shows each step; the numbers are here.</p>
+<p class="goal">${esc(g.goal)}</p>
 <p>${download(g, '../')}</p><p class="about">${md(g.about)}</p></div></header>
-<main class="in">${s.parts.filter((p) => p.student).map((p) => `<section><h2>${esc(p.title)}</h2>${image(p, '')}${(p.tables || []).map(table).join('')}</section>`).join('')}${afternoon(s, '')}${homework(s)}</main>`));
+<main class="in">${s.parts.filter((p) => p.student).map((p) => `<section><h2>${esc(p.title)}</h2>${image(p, '')}${(p.tables || []).slice(0, p.studentTables).map(table).join('')}</section>`).join('')}${afternoon(s, '')}${homework(s)}</main>`));
 }
 
 fs.writeFileSync(path.join(DIST, 'index.html'), page('Unity upskilling', '', `<header class="front"><div class="in"><div><h1>From programmer to Unity developer</h1>

@@ -1,0 +1,557 @@
+[
+ {
+  "n": 16,
+  "title": "Speed and Android",
+  "result": "A slow island made faster, with numbers to prove it, and your own Juice Tycoon on a phone",
+  "afternoon": [
+   "**Give your game its name, its icon and its own package name**, from the tables below.",
+   "**Build it, and put it on a phone.** The first build is the slow one.",
+   "**Play it for five minutes** on the phone, and write down three problems.",
+   "**Fix one, and send version 2** over the first. Is your money still there?",
+   "**Make a free PlayFab account**, for tomorrow."
+  ],
+  "parts": [
+   {
+    "title": "What makes a game slow",
+    "image": [
+     "speed-island.jpg",
+     "The Busy Island: 600 palms and 20 houses, in the evening",
+     1
+    ],
+    "ideas": [
+     "A game that shows 60 pictures a second has **16.7 ms** to draw each one.",
+     "Every picture is drawn from nothing: every triangle, every object, every shadow, again.",
+     "The loop: **measure → find the biggest cost → change one thing → measure again**. Never change something only because \"it's faster\"."
+    ],
+    "build": [
+     "Open your Day 1 project. **Assets → Import Package → Custom Package…**, choose `busy-island.unitypackage`, then **Import**.",
+     "Open `Busy Island/Scene/Busy Island`, press Play, and walk round the village. It's Day 1's island, in the evening, with 600 palms and 20 houses.",
+     "Draw the loop together. Then everyone guesses: what costs the most here, the palms, the houses or the lanterns? Write your guess down."
+    ],
+    "tables": [
+     [
+      [
+       "Key",
+       "Shows"
+      ],
+      [
+       "**1**",
+       "the explorer: Day 1's keys to walk"
+      ],
+      [
+       "**2**",
+       "`Beach`, a camera that never moves"
+      ],
+      [
+       "**3**",
+       "`Street`, another one"
+      ]
+     ]
+    ],
+    "student": 1,
+    "fix": [
+     "The import wants to replace files in `Build a World` that you changed: untick those files. Your island is safe either way."
+    ]
+   },
+   {
+    "title": "Measure",
+    "image": [
+     "speed-stats.jpg",
+     "The Stats window on Street, before any fix: Global Frametime, Triangles, Set Pass Calls and Draw Calls",
+     1
+    ],
+    "ideas": [
+     "**Triangles**: how much there is to draw. `2.5M` means 2.5 million. **Draw Calls**: how many times the processor asks for something to be drawn.",
+     "**Set Pass Calls**: how many times it has to change its paint first, for another material or another light. That's the slow part: 300 of these can cost more than 3,000 draw calls.",
+     "**Global Frametime** is the time for one picture. It's the number that players feel.",
+     "A bigger Game view takes longer to draw, so everyone uses the same size."
+    ],
+    "build": [
+     "Above the **Game** view, change **Free Aspect** to **Full HD (1920x1080)**.",
+     "Open `My Island`, press Play, click **Stats** at the top right of the Game view, and fill in the first row of the table.",
+     "Open `Busy Island`, press Play, then press **2** and **3**, and fill in the two \"before\" rows.",
+     "Now find the biggest cost. Still in Play mode, on `Street`: untick `Palms` in the Inspector, read the numbers, and tick it again.",
+     "Type `Lantern` in the Hierarchy's search box, select all 20, untick them, and read the numbers. Stop: they come back.",
+     "Read the **Console** too. Unity says how many shadow maps it draws: 20 lanterns, 6 sides each.",
+     "**Window → Analysis → Profiler**, the **Rendering** module: the same numbers, over time. Walk about, and see where they jump."
+    ],
+    "tables": [
+     [
+      [
+       "",
+       "Triangles",
+       "Draw Calls",
+       "Set Pass Calls",
+       "Global Frametime"
+      ],
+      [
+       "My own island",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Busy Island, Beach: before",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Busy Island, Street: before",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Beach: baked light",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Street: baked light",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Beach: LOD too",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Street: LOD too",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Beach: occlusion too",
+       "_",
+       "_",
+       "_",
+       "_"
+      ],
+      [
+       "Street: occlusion too",
+       "_",
+       "_",
+       "_",
+       "_"
+      ]
+     ],
+     [
+      [
+       "On `Street`, on our Mac",
+       "Triangles",
+       "Draw Calls",
+       "Set Pass Calls"
+      ],
+      [
+       "everything on",
+       "2.5M",
+       "6,880",
+       "344"
+      ],
+      [
+       "without `Palms`",
+       "1.0M",
+       "2,970",
+       "335"
+      ],
+      [
+       "without the lanterns",
+       "2.1M",
+       "5,680",
+       "55"
+      ]
+     ]
+    ],
+    "studentTables": 1,
+    "student": 1,
+    "check": "There are two big costs. The palms make more than half of the triangles, and the lanterns make most of the Set Pass Calls: 344 with them, 55 without. Who guessed right?",
+    "fix": [
+     "Every number is twice ours: a second **Game** view is open. Close it.",
+     "The numbers jump about: click in the **Game** view, keep still, and write the middle one.",
+     "The island already runs fast on a strong laptop: tick `More Palms` in the Hierarchy, before Play. Triangles and draw calls tell the same story on every computer."
+    ]
+   },
+   {
+    "title": "Fix 1: baked light",
+    "image": [
+     "speed-light.jpg",
+     "The explorer inside a house, after the bake: he takes the lantern's colour from the light probes",
+     1
+    ],
+    "ideas": [
+     "A **Realtime** light is worked out again for every picture. A point light with shadows looks in 6 directions, so it draws its house up to 6 times more.",
+     "A **Baked** light is worked out once, and painted onto the walls as a **lightmap**. It only works for things that never move.",
+     "The explorer moves, so he can't have a lightmap. **Light probes** are points in the air that remember the light, and he takes his light from the nearest ones."
+    ],
+    "build": [
+     "In `Busy Island/Prefabs`, double-click `House`. One change here changes all 20 houses.",
+     "Select `Lantern`. In its **Light**, set **Mode** to **Baked**.",
+     "Select `House`, at the top. Open the small arrow beside **Static**, choose **Contribute GI**, and answer **Yes, change children**.",
+     "Drag `Prefabs/House Probes` onto `House` in the Hierarchy.",
+     "Go back to the scene with the arrow at the top of the Hierarchy. **Window → Rendering → Lighting → Generate Lighting**.",
+     "While it bakes, talk about it: which things in your own game never move?",
+     "Press Play, fill in the \"baked light\" rows, then walk into a house: the explorer is lit by the lantern."
+    ],
+    "tables": [
+     [
+      [
+       "In the `House` prefab",
+       "Setting",
+       "Value"
+      ],
+      [
+       "`Lantern`",
+       "**Light → Mode**",
+       "**Baked**"
+      ],
+      [
+       "`House`, with its children",
+       "**Static**",
+       "**Contribute GI**"
+      ],
+      [
+       "`House Probes`",
+       "dragged onto `House`",
+       "**Position** `(0, 0, 0)`"
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "It still looks like the same evening, but on `Street` the Set Pass Calls fell from about 344 to 56, and the draw calls from 6,880 to 5,710. The message about shadow maps is gone.",
+    "fix": [
+     "The houses are dark: the bake hasn't run yet, or **Contribute GI** is only on `House` and not on its children.",
+     "The explorer is dark inside: `House Probes` isn't in the prefab. Add it, then bake again.",
+     "The bake is too slow: **Cancel**, then in the Lighting window's **Scene** tab, set **Lightmapper** to **Progressive GPU**. Still slow? Set **Lightmap Resolution** to `4`."
+    ]
+   },
+   {
+    "title": "Fix 2: LOD",
+    "image": [
+     "speed-lod.jpg",
+     "The same palm three times: 1,636 triangles, 512, then 124",
+     1
+    ],
+    "ideas": [
+     "A palm at the other end of the island has as many triangles as the one beside you, and nobody can see them.",
+     "**LOD** means level of detail: a few versions of one model, and Unity shows the right one for how big it is on the screen.",
+     "Unity can make the lower versions by itself: **Generate Mesh LODs**, in a model's import settings. Use one way or the other, never both on the same model."
+    ],
+    "build": [
+     "Open the prefab `Forest Palm A`: 200 of the palms come from it.",
+     "From `Prefabs/Palm Versions`, drag `Palm A Middle` and `Palm A Far` onto `Forest Palm A` in the Hierarchy.",
+     "Select `Forest Palm A`, at the top. **Add Component → LOD Group**.",
+     "Click the **LOD 0** box, and drag the child `Palm A` onto **Renderers**. Do the same for **LOD 1** and **LOD 2**, from the table.",
+     "Set each box's **Transition (% Screen Size)**, then press **Recalculate Bounds**.",
+     "Drag the small camera above the coloured boxes, and watch the palm in the Scene view change.",
+     "Do the same for `Forest Palm B` and `Forest Palm C`. Go back to the scene, press Play, and fill in the \"LOD\" rows.",
+     "Walk towards a palm. Can you see the moment it changes?"
+    ],
+    "tables": [
+     [
+      [
+       "Box",
+       "Renderer",
+       "Transition (% Screen Size)"
+      ],
+      [
+       "**LOD 0**",
+       "`Palm A`",
+       "`50`"
+      ],
+      [
+       "**LOD 1**",
+       "`Palm A Middle`",
+       "`20`"
+      ],
+      [
+       "**LOD 2**",
+       "`Palm A Far`",
+       "`2`"
+      ]
+     ],
+     [
+      [
+       "Triangles",
+       "The palm",
+       "Middle",
+       "Far"
+      ],
+      [
+       "`Palm A`",
+       "882",
+       "274",
+       "64"
+      ],
+      [
+       "`Palm B`",
+       "1,636",
+       "512",
+       "124"
+      ],
+      [
+       "`Palm C`",
+       "906",
+       "274",
+       "64"
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "On `Beach`, the triangles fall from about 2.2M to 840k, and nobody can say where the palms change.",
+    "fix": [
+     "All three versions show at once: one of them isn't in its box.",
+     "\"Active LOD bias is 2\" is normal: this project shows the better versions for twice as far.",
+     "Late? Do `Forest Palm A` together, and leave B and C for this afternoon."
+    ]
+   },
+   {
+    "title": "Fix 3: occlusion culling",
+    "image": [
+     "speed-occlusion.jpg",
+     "What the Street camera draws, seen from above. Left: before. Right: with occlusion culling, the forest behind the houses is gone",
+     1
+    ],
+    "ideas": [
+     "Unity already skips what's outside the camera's view. But it still draws what's inside the view and behind a wall.",
+     "**Occlusion culling** works out once, in the Editor, what hides what. While you play, hidden things aren't drawn.",
+     "It suits streets, rooms and corridors. In an open place, with nothing to hide behind, it does very little."
+    ],
+    "build": [
+     "Open the `House` prefab again. Select `House`, open the arrow beside **Static**, and tick **Occluder Static** and **Occludee Static**. **Yes, change children**.",
+     "Back in the scene: **Window → Rendering → Occlusion Culling → Bake**. Type the value from the table, then press **Bake**. It takes a few seconds.",
+     "Choose the **Visualization** tab, and select the `Street` camera in the Hierarchy. In the Scene view, the houses and palms it can't see are gone.",
+     "Turn that camera slowly, and watch them come and go. **Undo** when you finish.",
+     "Press Play, and fill in the last two rows."
+    ],
+    "tables": [
+     [
+      [
+       "Occlusion Culling, Bake",
+       "Value"
+      ],
+      [
+       "**Smallest Occluder**",
+       "`3`"
+      ],
+      [
+       "**Smallest Hole**",
+       "`0.25`"
+      ],
+      [
+       "**Backface Threshold**",
+       "`100`"
+      ]
+     ]
+    ],
+    "student": 1,
+    "check": "On `Street`, the draw calls fall from about 4,820 to 3,550. On `Beach` they fall less, from about 4,800 to 4,190. Why?",
+    "fix": [
+     "Nothing disappears: the houses aren't **Occluder Static**, or you moved something after the bake. Bake again.",
+     "The numbers hardly change: **Smallest Occluder** is still `5`. The walls are smaller than that, so they hide nothing.",
+     "A bit of furniture disappears in the thin gap at the corner of a house: that's normal. Unity guesses a little, and that's why you always look at your scene after a bake."
+    ]
+   },
+   {
+    "title": "Before and after",
+    "build": [
+     "Look at your table. Which fix gave the most on `Beach`, and which on `Street`?",
+     "Finish this sentence, with a number: \"The biggest cost was…, I changed…, and it went from… to…\"."
+    ],
+    "tables": [
+     [
+      [
+       "On our Mac",
+       "Triangles",
+       "Draw Calls",
+       "Set Pass Calls"
+      ],
+      [
+       "`Beach`, before",
+       "2.4M",
+       "6,570",
+       "197"
+      ],
+      [
+       "`Beach`, after",
+       "650k",
+       "4,190",
+       "52"
+      ],
+      [
+       "`Street`, before",
+       "2.5M",
+       "6,880",
+       "344"
+      ],
+      [
+       "`Street`, after",
+       "650k",
+       "3,550",
+       "52"
+      ]
+     ]
+    ],
+    "check": "Everyone answers with a number from their own table, not with an opinion."
+   },
+   {
+    "title": "Switch to Android",
+    "ideas": [
+     "An **APK** is the file that installs a game on an Android phone.",
+     "Unity changes every picture and sound for the phone. The first time, that takes a few minutes, so it runs during the break."
+    ],
+    "build": [
+     "Save, and open your Juice Tycoon project.",
+     "**File → Build Profiles → Android → Switch Platform**."
+    ],
+    "check": "The bar is moving, and it's time for the break.",
+    "fix": [
+     "Android says it isn't installed: in Unity Hub, **Installs → Manage → Add modules → Android Build Support**, with everything under it. It's about 9 GB, so it should be there before today."
+    ]
+   }
+  ],
+  "alone": [
+   {
+    "title": "Its name and settings",
+    "ideas": [
+     "The **package name** is how a phone tells games apart. The phones are shared, so yours must be different from everybody else's.",
+     "Real ads need an account that you don't have yet, so your game shows the pretend ones on the phone too."
+    ],
+    "build": [
+     "**Edit → Project Settings → Player**, then the Android tab. Fill in the table."
+    ],
+    "tables": [
+     [
+      [
+       "Player setting",
+       "Value"
+      ],
+      [
+       "**Product Name**",
+       "your game's name"
+      ],
+      [
+       "**Version**",
+       "`1.0`"
+      ],
+      [
+       "**Default Icon**",
+       "a square picture, 512 by 512 or bigger"
+      ],
+      [
+       "**Resolution and Presentation → Default Orientation**",
+       "**Portrait**"
+      ],
+      [
+       "**Other Settings → Override Default Package Name**",
+       "ticked"
+      ],
+      [
+       "**Package Name**",
+       "`com.yourname.juicetycoon`, in small letters, with no spaces"
+      ],
+      [
+       "**Bundle Version Code**",
+       "`1`"
+      ]
+     ]
+    ]
+   },
+   {
+    "title": "The first build",
+    "build": [
+     "On the phone, turn on **USB debugging**: open **Settings → About phone**, tap **Build number** seven times, then look in **Developer options**.",
+     "Connect the phone with a cable that carries data. On the phone, allow USB debugging.",
+     "**File → Build Profiles**: in **Run Device**, choose the phone. If it isn't in the list, press **Refresh**.",
+     "**Build And Run**, and save it as `Builds/Juice Tycoon.apk`. The first build takes many minutes, and needs the internet; the next ones are faster."
+    ],
+    "check": "Your game opens on the phone, from its own icon.",
+    "fix": [
+     "The phone isn't in the list: try another cable, unlock the phone, and look for its question. Windows may need the phone maker's USB driver.",
+     "\"App not installed\", or the signatures don't match: another laptop already used that package name. Choose a different one.",
+     "The build stops with an error about `com.unity3d.mediation`: your project is older than Day 11's starting project. Copy `Assets/Editor/AndroidWithoutRealAds.cs` from a new `juice-tycoon-start.zip` into yours, and untick **Use Level Play** in the prefab `Prefabs/Ads`.",
+     "No phone is free: open the **Simulator** view, from the menu at the top left of the **Game** view, and do the next part there."
+    ]
+   },
+   {
+    "title": "Play it for five minutes",
+    "ideas": [
+     "A game that's good with a mouse can be hard with a thumb. You only find out on a phone."
+    ],
+    "tables": [
+     [
+      [
+       "Look at",
+       "Ask"
+      ],
+      [
+       "your thumb",
+       "Does it cover something you need to see?"
+      ],
+      [
+       "the text",
+       "Can you read it at arm's length?"
+      ],
+      [
+       "the top of the screen",
+       "Is anything under the camera hole?"
+      ],
+      [
+       "the sound",
+       "Can you hear it, and turn it off?"
+      ],
+      [
+       "close it, and open it again",
+       "Is your money still there?"
+      ]
+     ]
+    ],
+    "check": "You have three problems written down, with the worst one first."
+   },
+   {
+    "title": "Version 2",
+    "build": [
+     "Fix the worst problem you can finish today.",
+     "Change the two values in the table, then **Build And Run** again.",
+     "Time left? Give your own Day 1 island baked light and LOD, or finish `Forest Palm B` and `C`."
+    ],
+    "tables": [
+     [
+      [
+       "Player setting",
+       "Value"
+      ],
+      [
+       "**Version**",
+       "`1.1`"
+      ],
+      [
+       "**Bundle Version Code**",
+       "`2`"
+      ]
+     ]
+    ],
+    "check": "The new version opened over the old one, the problem is gone, and your money is still there."
+   },
+   {
+    "title": "For tomorrow",
+    "build": [
+     "Make a free account at playfab.com. Tomorrow your game saves online, and gets a leaderboard."
+    ]
+   }
+  ],
+  "homework": "Which of today's three fixes could help Juice Tycoon? Which number would tell you that it worked?"
+ }
+]
